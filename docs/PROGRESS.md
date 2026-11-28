@@ -54,3 +54,11 @@ Restart: `GET /sessions/{id}` after a server restart returns seq 2 (optimize) �
 `npm run typecheck`, `npm test` (13 vitest unit tests: positionAt ×8, moves ×5), string lint, `npm run build` — pass. Bundle 1.48 MB JS (420 kB gzip) + MapLibre worker 557 kB.
 Playwright (Chromium, 1920×1080, SwiftShader) against the release binary: `s6-map` ✓ (routes source features = plan legs, basemap road features rendered, no console errors, no foreign requests), `s7-edit` ✓ (36 stop rows; pointer drags T1→T2 index 2, C01 onto T1 → MissingSkill pill + breaches up + red Gantt outline + map violated flag; drop on New trip of V1 → reload row, 2 trips; undo ×3, redo, reset → baseline KPIs), `s8-solve` ✓ (Optimize 5 s with preview frames, 0 breaches, cost below baseline; regional on two ticked tours leaves the other four identical; re-sequence + undo).
 Screenshots: artifacts/s6-map.png, s7-baseline.png, s7-violation.png, s7-new-trip.png, s8-live.png, s8-optimized.png.
+
+## S9 — vrp-core engine
+
+`cargo test --release -p vrp-engine-core` (ChRouter, scenario 1, 2 tests in parallel): 5 passed.
+- 5 × 5 s global through the pipeline: evaluator cost 1370 / 1266 / 1217 / 1311 / 1239 € (baseline 1954 €), 3–4 vehicles, 0 violations, 0 unassigned, multi-trip in 5/5. Engine-only plans (single trips, before the finisher) cost 1722–1878 € — the finisher's merge_trips + local search do the rest.
+- cancel after 1 s returned in 1.06 s; a 2 s limit took 2.0004 s; 4 incumbents and 34 progress ticks in a 5 s run.
+`scenario-report` 10 s: vrp-core 1213 € / 1226 € (62–63 % of baseline, 3 vehicles, 0 breaches).
+`scripts/smoke.mjs` (default engine vrp-core) OK; `e2e/s8-solve.spec.ts` OK.

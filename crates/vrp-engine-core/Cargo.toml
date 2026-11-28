@@ -8,3 +8,10 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+rosomaxa = "=0.9.0"
+vrp-core = "=1.25.0"
+vrp-domain = { version = "0.1.0", path = "../vrp-domain" }
+
+[dev-dependencies]
+vienna-routing = { path = "../vienna-routing" }
+vienna-scenarios = { path = "../vienna-scenarios" }

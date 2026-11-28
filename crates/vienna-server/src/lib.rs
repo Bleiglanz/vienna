@@ -36,7 +36,17 @@ child-src blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; for
 
 /// All engines this build offers, `local-search` first.
 pub fn engines() -> Vec<Arc<dyn VrpSolver>> {
-    vec![Arc::new(LocalSearchSolver)]
+    engines_with_threads(2)
+}
+
+pub fn engines_with_threads(threads: usize) -> Vec<Arc<dyn VrpSolver>> {
+    vec![
+        Arc::new(LocalSearchSolver),
+        Arc::new(vrp_engine_core::VrpCoreSolver {
+            threads,
+            mid_shift: false,
+        }),
+    ]
 }
 
 pub fn build_router(app: Arc<AppState>) -> Router {
@@ -144,6 +154,7 @@ pub async fn startup(cfg: Config) -> Result<Arc<AppState>> {
         None => Arc::new(MemStore::new()),
     };
     let t2 = Instant::now();
+    let threads = cfg.solver_threads;
     let app = assemble(
         cfg,
         router,
@@ -153,7 +164,7 @@ pub async fn startup(cfg: Config) -> Result<Arc<AppState>> {
             pmtiles,
             districts_geojson,
         },
-        engines(),
+        engines_with_threads(threads),
     )?;
     let scenarios_s = t2.elapsed().as_secs_f64();
     let removed = app.store.delete_other_graph_versions(app.graph_version()).await?;

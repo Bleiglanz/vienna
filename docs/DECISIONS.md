@@ -35,3 +35,9 @@
 - S7 | Drag-and-drop uses `@dnd-kit/core` draggable/droppable rows (insert-before targets) with pointer collision detection instead of `@dnd-kit/sortable` | Multi-container sorting with live reordering is fragile; insert-before targets map 1:1 onto `MoveItem` and the shared `moveOp` (same code as the Gantt).
 - S7 | Violation pills show localized skill names (`no Inner-city permit`) instead of raw ids | Appendix F `no_skill {skill}` with skill glossary labels.
 - S8 | `vitest` limited to `src/` | Playwright specs live in `e2e/`.
+- S9 | `vrp-core` custom termination is installed by overwriting `EvolutionConfig::termination` after `build()` | In 1.25.0 `with_termination` is stored but `build()` ignores it (verified in rosomaxa 0.9.0 source).
+- S9 | A `Quota` on the `Environment` enforces the millisecond deadline and cancel inside vrp-core's inner loops; whole-second `with_max_time(limit + 2)` is only a backstop | Termination alone is checked once per generation.
+- S9 | vrp-core runs on the calling thread; a scoped helper thread relays progress/incumbents to the observer through a channel | `EvolutionConfig` is not `Send`; vrp-core callbacks must be `'static`.
+- S9 | Thread limit: `Parallelism::new_with_cpus(SOLVER_THREADS)` | Limits vrp-core's parallel branches; rayon's global pool is process-wide and not reconfigured (verify item of §5.8).
+- S9 | Departure-time optimisation enabled (`set_start_time_latest(shift.end)`) | Our evaluator shifts departures to avoid waiting at the first stop; vrp-core otherwise charges that wait.
+- S9 | The residual mid-shift mapping (S14.3) was written with the adapter; `mid_shift` is advertised by the server only from S14 | One mapping function for scopes with and without prefixes.

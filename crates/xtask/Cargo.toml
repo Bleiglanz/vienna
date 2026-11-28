@@ -23,4 +23,5 @@ ureq = "3"
 vienna-routing = { version = "0.1.0", path = "../vienna-routing" }
 vienna-scenarios = { version = "0.1.0", path = "../vienna-scenarios" }
 vrp-domain = { version = "0.1.0", path = "../vrp-domain" }
+vrp-engine-core = { version = "0.1.0", path = "../vrp-engine-core" }
 zstd = "0.13"

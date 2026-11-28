@@ -35,6 +35,7 @@ uuid = { version = "1", features = ["v4", "serde"] }
 vienna-routing = { version = "0.1.0", path = "../vienna-routing" }
 vienna-scenarios = { version = "0.1.0", path = "../vienna-scenarios" }
 vrp-domain = { version = "0.1.0", path = "../vrp-domain" }
+vrp-engine-core = { version = "0.1.0", path = "../vrp-engine-core" }
 
 [dev-dependencies]
 bytes = "1.12.2"

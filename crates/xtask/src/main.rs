@@ -90,5 +90,8 @@ fn main() -> Result<()> {
 
 /// Engines besides `local-search` (vrp-core from S9).
 fn extra_engines() -> Vec<Box<dyn vrp_domain::VrpSolver>> {
-    Vec::new()
+    vec![Box::new(vrp_engine_core::VrpCoreSolver {
+        threads: 2,
+        mid_shift: true,
+    })]
 }
