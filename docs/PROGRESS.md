@@ -19,3 +19,8 @@ Exit: scripts/check.sh PASS on skeleton.
 Stephansplatz → Seestadt: van 14.7 km / 26 min, truck 16.0 km / 25 min.
 `cargo test -p vienna-routing`: 7 tests pass, ChRouter tests NOT skipped (districts test skipped until S3).
 Vertex count is near the low end of the expected 150–400 k: every OSM node on a kept way is a vertex, but only ~157 k nodes lie on drivable ways inside the bbox.
+
+## S3 — Basemap bake
+
+`cargo xtask bake tiles`: pmtiles CLI v1.31.2, build 20261128, `extract --bbox=16.17,48.10,16.59,48.33 --maxzoom=15` → `vienna.pmtiles` 39.2 MB (PMTiles v3, `pmtiles show` OK). Sprites `dark*` (4 files). Fontstacks from the generated style: Noto Sans Regular / Medium / Italic → glyphs 11.1 MB (all ranges kept, < 25 MB). 21 s.
+`cargo xtask bake districts`: WFS `ogdwien:BEZIRKSGRENZEOGD` (layer name verified via GetCapabilities), 23 features, simplified to 5 m, 6 decimals → 71 kB. District test (Stephansplatz 1, Seestadt 22, Grinzing 19, Schwechat 0) passes.

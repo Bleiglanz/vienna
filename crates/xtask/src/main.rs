@@ -1,7 +1,9 @@
 #![allow(clippy::print_stdout)]
 //! `cargo xtask bake [routing|tiles|districts|all]` and `cargo xtask scenario-report`.
 
+mod bake_districts;
 mod bake_routing;
+mod bake_tiles;
 mod util;
 
 use anyhow::Result;
@@ -38,7 +40,20 @@ fn main() -> Result<()> {
     match cli.cmd {
         Cmd::Bake { what } => {
             if matches!(what, What::Routing | What::All) {
+                println!("== bake routing");
                 bake_routing::run()?;
+            }
+            if matches!(what, What::Tiles | What::All) {
+                println!("== bake tiles");
+                if let Err(e) = bake_tiles::run_tiles() {
+                    println!("  tiles bake failed: {e:#} (fallback S3b: plain background)");
+                }
+            }
+            if matches!(what, What::Districts | What::All) {
+                println!("== bake districts");
+                if let Err(e) = bake_districts::run_districts() {
+                    println!("  districts bake failed: {e:#} (fallback S3: district_of returns 0)");
+                }
             }
             Ok(())
         }
