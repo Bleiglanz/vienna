@@ -18,8 +18,16 @@ pub struct Ui;
 #[exclude = "*.part"]
 pub struct Baked;
 
+/// Embedded data is `'static` in release builds: reference it instead of copying it to the heap.
+fn cow_bytes(c: std::borrow::Cow<'static, [u8]>) -> Bytes {
+    match c {
+        std::borrow::Cow::Borrowed(b) => Bytes::from_static(b),
+        std::borrow::Cow::Owned(v) => Bytes::from(v),
+    }
+}
+
 pub fn baked(path: &str) -> Option<Bytes> {
-    Baked::get(path).map(|f| Bytes::from(f.data.into_owned()))
+    Baked::get(path).map(|f| cow_bytes(f.data))
 }
 
 fn file_response(bytes: Bytes, path: &str, cache: &'static str) -> Response {
@@ -167,11 +175,11 @@ pub async fn spa(uri: axum::http::Uri) -> Response {
         } else {
             "no-cache"
         };
-        return file_response(Bytes::from(f.data.into_owned()), path, cache);
+        return file_response(cow_bytes(f.data), path, cache);
     }
     Ui::get("index.html").map_or_else(
         || (StatusCode::NOT_FOUND, "frontend not built").into_response(),
-        |f| file_response(Bytes::from(f.data.into_owned()), "index.html", "no-cache"),
+        |f| file_response(cow_bytes(f.data), "index.html", "no-cache"),
     )
 }
 
