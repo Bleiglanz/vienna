@@ -450,7 +450,10 @@ type IncumbentSlot = (Option<Instant>, Option<Assignment>);
 
 struct Reporter {
     deadline: Instant,
-    t0: Instant,
+    /// Set on the first `is_termination` call, i.e. when the search itself starts. vrp-core
+    /// builds initial solutions only while `estimate()` is below 5 %; measuring from before the
+    /// model building (slow on small machines) left it with no initial solution at all.
+    started: Mutex<Option<Instant>>,
     cancel: Arc<AtomicBool>,
     tx: Mutex<Sender<Msg>>,
     last_progress: Mutex<Option<Instant>>,
@@ -463,6 +466,9 @@ impl Termination for Reporter {
 
     fn is_termination(&self, ctx: &mut RefinementContext) -> bool {
         let now = Instant::now();
+        if let Ok(mut s) = self.started.lock() {
+            s.get_or_insert(now);
+        }
         let progress_due = self.last_progress.lock().is_ok_and(|mut l| {
             let due = l.is_none_or(|t| now.duration_since(t) >= Duration::from_millis(150));
             if due {
@@ -493,12 +499,15 @@ impl Termination for Reporter {
     }
 
     fn estimate(&self, _: &RefinementContext) -> f64 {
+        let Some(start) = self.started.lock().ok().and_then(|s| *s) else {
+            return 0.0;
+        };
         let total = self
             .deadline
-            .saturating_duration_since(self.t0)
+            .saturating_duration_since(start)
             .as_secs_f64()
             .max(1e-3);
-        (self.t0.elapsed().as_secs_f64() / total).clamp(0.0, 1.0)
+        (start.elapsed().as_secs_f64() / total).clamp(0.0, 1.0)
     }
 }
 
@@ -601,7 +610,7 @@ impl VrpSolver for VrpCoreSolver {
         // NOTE: `with_termination` is ignored by `build()` in 1.25.0; replace the public field instead.
         config.termination = Box::new(Reporter {
             deadline,
-            t0,
+            started: Mutex::new(None),
             cancel: cancel.clone(),
             tx: Mutex::new(tx),
             last_progress: Mutex::new(None),
@@ -633,8 +642,15 @@ impl VrpSolver for VrpCoreSolver {
             last_generation = relay.join().unwrap_or(0);
             solved
         });
-        let solution = result.map_err(SolveError::Engine)?;
-        let a = assignment_of_routes(solution.routes.iter(), solution.unassigned.iter().map(|(j, _)| j));
+        let a = match result {
+            Ok(solution) => {
+                assignment_of_routes(solution.routes.iter(), solution.unassigned.iter().map(|(j, _)| j))
+            }
+            // No individual within the time limit (very slow machine): hand the whole scope to
+            // the finisher, whose insertion and local search then build the plan.
+            Err(e) if e.contains("cannot find any solution") => (BTreeMap::new(), Vec::new()),
+            Err(e) => return Err(SolveError::Engine(e)),
+        };
         Ok(SolveOutcome {
             plan: merge(task, &scope, &a),
             generations: last_generation,

@@ -172,3 +172,19 @@ fn time_limit_respected_and_incumbents_delivered() {
     );
     assert!(n >= 1);
 }
+
+#[test]
+fn single_thread_still_finds_a_solution() {
+    let Some(s) = scenario() else { return };
+    let engine = VrpCoreSolver {
+        threads: 1,
+        mid_shift: true,
+    };
+    let out = pipeline::run(
+        &engine,
+        &task(s, SolveMode::Global, 3000, ShiftState::default()),
+        &NullObserver,
+    )
+    .unwrap();
+    assert_eq!(out.kpis.unassigned_count, 0);
+}

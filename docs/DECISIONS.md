@@ -48,3 +48,4 @@
 - S15 | Target 8 test searches the smallest ring + inner-city trip that fits forward and overflows on crates when reversed | Inner-city stops alone return more empties than they receive, so their peak load is order-independent; mixing ring gastro stops makes the order matter.
 - S17 | The solo assertion counts rendered stop features | Other tours' routes stay rendered at 12 % opacity as S17.6 requires, so their feature count does not drop; their stops are hidden.
 - S20 | e2e server runs with `RATE_SESSIONS_PER_MIN=1000` (serve-bg.sh) | The suite opens > 10 sessions per minute from 127.0.0.1; the default limit stays 10 in production and is tested by guards.rs.
+- deploy | vrp-core's initial-phase quota is measured from the start of the search, and a run without any vrp-core individual falls back to the finisher | On the shared 2-vCPU e2-micro, model building exceeded 5 % of the budget, so vrp-core built no initial solution and failed with 'cannot find any solution'.
