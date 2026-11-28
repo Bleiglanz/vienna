@@ -39,7 +39,7 @@ export function routeFeatures(p: ProblemView, ev: EvaluatedPlan): Lines {
   return { type: 'FeatureCollection', features }
 }
 
-export function stopFeatures(p: ProblemView, plan: Plan, ev: EvaluatedPlan, frozenAt: number | null): Points {
+export function stopFeatures(p: ProblemView, plan: Plan, ev: EvaluatedPlan, frozenAt: number | null, pinned: Record<string, string> = {}): Points {
   const veh = new Map(p.vehicles.map((v) => [v.id, v]))
   const jobs = new Map(p.jobs.map((j) => [j.id, j]))
   const features: Feature<Point>[] = []
@@ -66,6 +66,7 @@ export function stopFeatures(p: ProblemView, plan: Plan, ev: EvaluatedPlan, froz
           assigned: true,
           end: a.end,
           frozen: frozenAt != null && a.locked,
+          pinned: !!pinned[j.id],
         },
       })
     }
@@ -79,7 +80,7 @@ export function stopFeatures(p: ProblemView, plan: Plan, ev: EvaluatedPlan, froz
       geometry: { type: 'Point', coordinates: pinPoint(p, j.location) },
       properties: {
         job_id: j.id, vehicle_id: '', seq: 0, color: '#64748B', violated: false, locked: false, kind: j.kind,
-        name: j.customer_name, rush: j.kind === 'rush', assigned: false, end: 1e9, frozen: false,
+        name: j.customer_name, rush: j.kind === 'rush', assigned: false, end: 1e9, frozen: false, pinned: false,
       },
     })
   }

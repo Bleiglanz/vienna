@@ -152,6 +152,10 @@ function addOverlays(map: MLMap) {
     paint: { 'text-color': C.bg, 'text-opacity': dim },
   })
   map.addLayer({
+    id: 'stop-pin', type: 'circle', source: 'stops', filter: ['all', ['get', 'pinned'], stopVisible],
+    paint: { 'circle-radius': 3, 'circle-color': C.pin, 'circle-translate': [7, -7], 'circle-stroke-color': C.bg, 'circle-stroke-width': 1 },
+  })
+  map.addLayer({
     id: 'stop-names', type: 'symbol', source: 'stops', minzoom: 14, filter: stopVisible,
     layout: { visibility: 'none', 'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 11, 'text-anchor': 'left', 'text-offset': [1.3, 0], 'text-optional': true },
     paint: { 'text-color': C.text, 'text-halo-color': C.bg, 'text-halo-width': 1.5 },
@@ -249,7 +253,7 @@ export function MapPane() {
       lastKey = key
       const p = s.session.problem
       ;(map.getSource('routes') as GeoJSONSource).setData(routeFeatures(p, d.evaluated))
-      ;(map.getSource('stops') as GeoJSONSource).setData(stopFeatures(p, d.plan, d.evaluated, s.state?.shift.frozen_at ?? null))
+      ;(map.getSource('stops') as GeoJSONSource).setData(stopFeatures(p, d.plan, d.evaluated, s.state?.shift.frozen_at ?? null, s.state?.shift.pinned ?? {}))
       ;(map.getSource('depots') as GeoJSONSource).setData(depotFeatures(p))
       if (isPreviewUpdate) {
         for (const id of ['route-line', 'route-line-dashed']) map.setPaintProperty(id, 'line-opacity', 0.35)

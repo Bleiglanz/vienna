@@ -98,3 +98,7 @@ Scenario 3: frozen at 09:15, one disabled vehicle, 11 unassigned, K1–K5 hold (
 ## S17 — Map extras
 
 `e2e/s17-map.spec.ts` ✓: Districts (on by default) toggles `district-lines`/`district-numbers`; Names shows `stop-names` from zoom 14; 3D sets pitch 50° and adds a `fill-extrusion` layer on the buildings source layer (height attribute, 10 m fallback), off resets pitch/bearing; selecting a vehicle card fits the map to its legs (centre moves); Solo hides the other tours' stops (rendered stop features drop) and draws their routes at 12 % opacity. Buildings layer visible from zoom 14 in the Appendix C tokens. Screenshots s17-3d.png, s17-solo.png.
+
+## S18 — Pins and edit polish
+
+`e2e/s18-pins.spec.ts` ✓: pin toggle on a V2 stop (hover icon, solid when pinned), pin glyph in its Gantt block, `pinned` dot on the map pin, inspector shows "pinned to V2"; Optimize (vrp-core, 5 s) keeps it on V2; Optimize selected on two other tours leaves V2 identical; unpin. Dragging a pinned stop elsewhere is refused client-side ("pinned to V2 — unpin first", unit-tested in `moves.test.ts`) and server-side (K5 API test). `Delete` removes a selected break/reload row.
