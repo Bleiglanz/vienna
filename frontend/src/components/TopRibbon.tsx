@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { displayed, isEditable, useStore } from '../store/store'
 import { eur, num, useLang, useT, type Key } from '../i18n'
 import type { Kpis } from '../types/generated'
+import { labelText } from '../lib/model'
 
 interface TileProps {
   label: string
@@ -46,6 +47,7 @@ function Tile({ label, value, render, base, lowerIsBetter = true, sub, bad, mute
   return (
     <div
       data-testid={testId}
+      title={label}
       className={`flex h-[44px] min-w-0 max-w-[150px] flex-1 flex-col justify-center overflow-hidden rounded border px-1.5 ${bad ? 'pulse-bad' : ''}`}
       style={{ borderColor: bad ? '#7f1d1d' : 'var(--line)', background: 'var(--panel)' }}
     >
@@ -59,7 +61,7 @@ function Tile({ label, value, render, base, lowerIsBetter = true, sub, bad, mute
         )}
       </div>
       <div className="flex items-baseline gap-1 overflow-hidden whitespace-nowrap">
-        <span className="num text-[14px] font-medium" data-value={value} style={{ color: bad ? '#fca5a5' : muted ? '#94A3B8' : 'var(--text)' }}>
+        <span className="num shrink-0 text-[13.5px] font-medium" data-value={value} style={{ color: bad ? '#fca5a5' : muted ? '#94A3B8' : 'var(--text)' }}>
           {render(v)}
         </span>
         {sub && <span className="num truncate text-[10px]" style={{ color: 'var(--muted)' }}>{sub}</span>}
@@ -141,8 +143,8 @@ export function TopRibbon() {
   if (!k || !s.session || !s.state) return <header className="h-[56px]" />
   return (
     <header className="flex h-[56px] items-center gap-2 overflow-hidden border-b px-3" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }} data-testid="ribbon">
-      <div className="flex w-[138px] shrink-0 flex-col leading-tight">
-        <span className="text-[12.5px] font-semibold tracking-[0.12em]">VIENNA DISPATCH</span>
+      <div className="flex w-[128px] shrink-0 flex-col leading-tight">
+        <span className="text-[12px] font-semibold tracking-[0.1em]">VIENNA DISPATCH</span>
         <select
           className="sel mt-0.5 h-[20px] w-full text-[11px]"
           aria-label={tr('scenario')}
@@ -158,11 +160,11 @@ export function TopRibbon() {
       </div>
       <div className="flex min-w-0 flex-1 items-center gap-1" data-testid="kpis">
         <Tile testId="kpi-cost" label={tr('kpi_cost')} value={k.total_cost} base={base?.total_cost} render={(v) => eur(v)} muted={muted} />
-        <Tile testId="kpi-distance" label={tr('kpi_distance')} value={k.total_distance_m / 1000} base={base ? base.total_distance_m / 1000 : undefined} render={(v) => `${num(v, 1)} ${tr('unit_km')}`} muted={muted} />
+        <Tile testId="kpi-distance" label={`${tr('kpi_distance')} · ${tr('unit_km')}`} value={k.total_distance_m / 1000} base={base ? base.total_distance_m / 1000 : undefined} render={(v) => num(v, 1)} muted={muted} />
         <Tile testId="kpi-vehicles" label={tr('kpi_vehicles')} value={k.vehicles_used} base={base?.vehicles_used} render={(v) => `${Math.round(v)}/${k.vehicles_available}`} sub={tr('trips_n', { n: k.trip_count })} muted={muted} />
-        <Tile testId="kpi-wait" label={tr('kpi_wait')} value={k.total_wait_s / 60} base={base ? base.total_wait_s / 60 : undefined} render={(v) => `${num(v)} ${tr('unit_min')}`} muted={muted} />
+        <Tile testId="kpi-wait" label={`${tr('kpi_wait')} · ${tr('unit_min')}`} value={k.total_wait_s / 60} base={base ? base.total_wait_s / 60 : undefined} render={(v) => num(v)} muted={muted} />
         <Tile testId="kpi-breaches" label={tr('kpi_breaches')} value={k.violation_count} base={base?.violation_count} render={(v) => num(Math.round(v))} bad={k.violation_count > 0} muted={muted} />
-        <Tile testId="kpi-co2" label={tr('kpi_co2')} value={k.co2_kg} base={base?.co2_kg} render={(v) => `${num(v, 1)} ${tr('unit_kg')}`} muted={muted} />
+        <Tile testId="kpi-co2" label={`${tr('kpi_co2')} · ${tr('unit_kg')}`} value={k.co2_kg} base={base?.co2_kg} render={(v) => num(v, 1)} muted={muted} />
         <Tile testId="kpi-cps" label={tr('kpi_cost_per_stop')} value={k.cost_per_stop} base={base?.cost_per_stop} render={(v) => eur(v, 2)} muted={muted} />
         {k.unassigned_count > 0 && (
           <span className="pill pill-bad h-[22px] shrink-0 text-[11.5px]" data-testid="unassigned-badge">
@@ -174,7 +176,7 @@ export function TopRibbon() {
         <RunStatus />
       ) : (
         <div className="flex shrink-0 items-center gap-1">
-          <select className="sel w-[116px]" aria-label={tr('engine')} title={tr('engine')} data-testid="engine-select" value={s.ui.engine ?? ''} onChange={(e) => s.setUi({ engine: e.target.value })}>
+          <select className="sel w-[100px]" aria-label={tr('engine')} title={tr('engine')} data-testid="engine-select" value={s.ui.engine ?? ''} onChange={(e) => s.setUi({ engine: e.target.value })}>
             {s.session.solvers.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
           </select>
           <select className="sel num w-[66px]" aria-label={tr('time_limit')} title={tr('time_limit')} data-testid="time-limit" value={s.ui.timeLimitMs} onChange={(e) => s.setUi({ timeLimitMs: Number(e.target.value) })}>
@@ -187,7 +189,7 @@ export function TopRibbon() {
       )}
       <div className="h-7 w-px shrink-0" style={{ background: 'var(--line)' }} />
       <div className="flex shrink-0 items-center gap-1">
-        <button className="btn w-7 justify-center px-0 text-[15px]" disabled={!editable || !s.state.can_undo} onClick={() => void s.history('undo')} title={`${tr('undo')} (Ctrl+Z)`} aria-label={tr('undo')} data-testid="undo">↶</button>
+        <button className="btn w-7 justify-center px-0 text-[15px]" disabled={!editable || !s.state.can_undo} onClick={() => void s.history('undo')} title={`${tr('undo')}: ${labelText(s.state.label)} (Ctrl+Z)`} aria-label={tr('undo')} data-testid="undo">↶</button>
         <button className="btn w-7 justify-center px-0 text-[15px]" disabled={!editable || !s.state.can_redo} onClick={() => void s.history('redo')} title={`${tr('redo')} (Ctrl+Shift+Z)`} aria-label={tr('redo')} data-testid="redo">↷</button>
         <button className="btn w-7 justify-center px-0 text-[14px]" disabled={!editable || s.state.seq === 0} onClick={() => void s.history('reset')} title={tr('reset')} aria-label={tr('reset')} data-testid="reset">⟲</button>
         <div className="seg ml-1" role="group" aria-label={tr('language')}>

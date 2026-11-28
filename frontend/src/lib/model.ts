@@ -50,3 +50,23 @@ export function stopIndex(routes: EvaluatedRoute[]): Map<string, StopRef> {
 }
 
 export const hasViolations = (a: Activity) => a.violations.length > 0
+
+/** Renders a history entry label (Appendix F `EntryLabel` keys). */
+export function labelText(label: { key: string; args: Record<string, string | undefined> }): string {
+  const a = Object.fromEntries(Object.entries(label.args).map(([k, v]) => [k, v ?? '']))
+  switch (label.key) {
+    case 'optimize': {
+      const mode = a.mode === 'regional' ? t('mode_regional') : a.mode === 'resequence' ? t('mode_resequence') : t('mode_global')
+      return t('label_optimize', { ...a, mode })
+    }
+    case 'freeze':
+      return a.vehicle ? t('label_freeze_breakdown', a) : t('label_freeze', a)
+    case 'item_moved':
+      return t('label_item_moved', { ...a, item: a.item === 'break' ? t('break') : t('reload') })
+    case 'baseline': case 'move': case 'unassign': case 'new_trip': case 'break_added': case 'reload_added':
+    case 'item_removed': case 'pin': case 'unpin': case 'reset': case 'inject':
+      return t(`label_${label.key}` as Parameters<typeof t>[0], a)
+    default:
+      return label.key
+  }
+}

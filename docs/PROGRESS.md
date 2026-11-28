@@ -102,3 +102,8 @@ Scenario 3: frozen at 09:15, one disabled vehicle, 11 unassigned, K1–K5 hold (
 ## S18 — Pins and edit polish
 
 `e2e/s18-pins.spec.ts` ✓: pin toggle on a V2 stop (hover icon, solid when pinned), pin glyph in its Gantt block, `pinned` dot on the map pin, inspector shows "pinned to V2"; Optimize (vrp-core, 5 s) keeps it on V2; Optimize selected on two other tours leaves V2 identical; unpin. Dragging a pinned stop elsewhere is refused client-side ("pinned to V2 — unpin first", unit-tested in `moves.test.ts`) and server-side (K5 API test). `Delete` removes a selected break/reload row.
+
+## S19 — German and English
+
+`src/i18n`: typed keys (`de.ts` is `Record<Key, string>`, so a missing key fails `tsc`), `t(key, args)`, `Intl` with en-GB / de-AT, language from `navigator.language`, persisted, `<html lang>` updated. All UI strings, violation pills, constraint sentences (K1–K5), toasts and history labels (`labelText`, shown in the Undo tooltip) go through `t`; scenario titles from `LocalizedText`; basemap labels stay German. `npm run lint:strings` fails the build on untranslated JSX text in `src/components`.
+`e2e/s19-i18n.spec.ts` ✓ (Optimieren / Kosten / decimal comma, back to English) and ✓ no ribbon element outside its box and no clipped button in German at 1440×900. KPI units moved into the tile labels so values fit at 1440 px.
