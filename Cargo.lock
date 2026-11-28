@@ -1239,6 +1239,14 @@ dependencies = [
 [[package]]
 name = "vienna-scenarios"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "ts-rs",
+ "vienna-routing",
+ "vrp-domain",
+]
 
 [[package]]
 name = "vienna-server"
@@ -1495,6 +1503,7 @@ dependencies = [
  "sha2",
  "ureq",
  "vienna-routing",
+ "vienna-scenarios",
  "vrp-domain",
  "zstd",
 ]

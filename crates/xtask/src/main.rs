@@ -4,6 +4,7 @@
 mod bake_districts;
 mod bake_routing;
 mod bake_tiles;
+mod report;
 mod util;
 
 use anyhow::Result;
@@ -25,6 +26,15 @@ enum Cmd {
     },
     /// Probe the download hosts.
     Probe,
+    /// Baseline vs. engines for all scenarios.
+    ScenarioReport {
+        #[arg(long, default_value_t = 10)]
+        seconds: u64,
+        #[arg(long, default_value_t = 1)]
+        runs: usize,
+        #[arg(long)]
+        scenario: Option<String>,
+    },
 }
 
 #[derive(Clone, Copy, Debug, ValueEnum, PartialEq, Eq)]
@@ -57,6 +67,11 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
+        Cmd::ScenarioReport {
+            seconds,
+            runs,
+            scenario,
+        } => report::run(seconds, runs, scenario.as_deref()),
         Cmd::Probe => {
             for u in [
                 "https://crates.io",
@@ -71,4 +86,9 @@ fn main() -> Result<()> {
             Ok(())
         }
     }
+}
+
+/// Engines besides `local-search` (vrp-core from S9).
+fn extra_engines() -> Vec<Box<dyn vrp_domain::VrpSolver>> {
+    Vec::new()
 }

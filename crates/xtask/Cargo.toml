@@ -21,5 +21,6 @@ serde_json = "1.0.154"
 sha2 = "0.11.2"
 ureq = "3"
 vienna-routing = { version = "0.1.0", path = "../vienna-routing" }
+vienna-scenarios = { version = "0.1.0", path = "../vienna-scenarios" }
 vrp-domain = { version = "0.1.0", path = "../vrp-domain" }
 zstd = "0.13"

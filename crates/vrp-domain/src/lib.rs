@@ -5,6 +5,7 @@ pub mod edit;
 pub mod error;
 pub mod eval;
 pub mod finisher;
+pub mod pipeline;
 pub mod plan;
 pub mod rng;
 pub mod search;

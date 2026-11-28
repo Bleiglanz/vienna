@@ -24,3 +24,20 @@ Vertex count is near the low end of the expected 150–400 k: every OSM node on 
 
 `cargo xtask bake tiles`: pmtiles CLI v1.31.2, build 20261128, `extract --bbox=16.17,48.10,16.59,48.33 --maxzoom=15` → `vienna.pmtiles` 39.2 MB (PMTiles v3, `pmtiles show` OK). Sprites `dark*` (4 files). Fontstacks from the generated style: Noto Sans Regular / Medium / Italic → glyphs 11.1 MB (all ranges kept, < 25 MB). 21 s.
 `cargo xtask bake districts`: WFS `ogdwien:BEZIRKSGRENZEOGD` (layer name verified via GetCapabilities), 23 features, simplified to 5 m, 6 decimals → 71 kB. District test (Stephansplatz 1, Seestadt 22, Grinzing 19, Schwechat 0) passes.
+
+## S4 — Scenario 1, baseline, built-in engine, finisher
+
+`cargo test -p vienna-scenarios`: 9 tests pass with ChRouter (baseline targets, D3 no 2-vehicle plan, D5 skills/capacity, LS global 5 s ≤ 0.90 × baseline, regional, re-sequence, pin, determinism, all scenarios build).
+
+`cargo xtask scenario-report --seconds 10 --runs 5` (local-search + finisher):
+```
+== vienna-morning-wave (36 jobs, 6 vehicles)
+  baseline                     cost  1953.72 € ·  321.1 km · veh 6/6 · trips  6 · wait  264 min · breaches 2 · unassigned 0 · CO₂  196.2 kg · max drive 2.5 h
+  local-search 10s #1          cost  1219.21 € ·  187.7 km · veh 3/6 · trips  7 · wait    0 min · breaches 0 · unassigned 0 · CO₂  115.3 kg · 62 % of baseline · 3 multi-trip
+  local-search 10s #2          cost  1200.50 € ·  172.5 km · veh 3/6 · trips  6 · wait    7 min · breaches 0 · unassigned 0 · CO₂  110.9 kg · 61 % of baseline · 3 multi-trip
+  local-search 10s #3          cost  1212.22 € ·  184.7 km · veh 3/6 · trips  5 · wait    8 min · breaches 0 · unassigned 0 · CO₂  119.4 kg · 62 % of baseline · 2 multi-trip
+  local-search 10s #4          cost  1216.43 € ·  183.7 km · veh 3/6 · trips  5 · wait   21 min · breaches 0 · unassigned 0 · CO₂  118.7 kg · 62 % of baseline · 2 multi-trip
+  local-search 10s #5          cost  1254.62 € ·  221.2 km · veh 3/6 · trips  5 · wait    0 min · breaches 0 · unassigned 0 · CO₂  134.0 kg · 64 % of baseline · 2 multi-trip
+```
+
+Appendix D scenario 1: target 1 ✓ (6 vehicles, 1 trip each, 2 violations, 0 unassigned) · 2 ✓ (5/5: 0/0, 3 vehicles, 61–64 %, multi-trip 5/5) · 3 ✓ (test) · 4 ✓ (264 min) · 5 ✓ (test) · 6 ✗ measured 2.5 h.

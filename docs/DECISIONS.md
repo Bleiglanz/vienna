@@ -15,3 +15,8 @@
 - S1 | Local-search iteration = one candidate evaluation; deterministic finisher uses 3 000 evaluations, no clock | §5.4 leaves "iteration" open; finish() must stay deterministic for scenario 3.
 - S1 | `vehicles_available` = vehicles not disabled | §5.1 does not define it; a broken-down truck is not available.
 - S2 | Test 'truck ≥ van duration' compares both profiles between the truck-snapped nodes | The van snaps Stephansplatz into the pedestrian zone (6 km/h) while the truck snaps to a road outside it, so their own snaps are not comparable.
+- S4 | Baseline dealing skips vehicles whose single-trip start load would exceed capacity (falls back to skill-only when nothing fits) | Pure skill round-robin overloaded every van (24 violations) and the one-stop repair cannot lower a count while a van's start load stays over capacity.
+- S4 | Baseline repair considers the first violating stop first, then every other stop of a violating route; the earliest candidate whose best move lowers the count wins | With only the first violating stop the repair stalled at 4 violations.
+- S4 | No ◇ value changed: Appendix A defaults kept | Targets 1–5 hold with them; D6 (≥ 3 h continuous driving in the baseline) measures 2.5 h — left as measured per R6 (no weaker target stated, no ◇ value drives continuous driving).
+- S4 | Solve pipeline (`vrp_domain::pipeline::run`: engine → finisher → validate → K1–K5 → scope) lives in the domain crate | Server, scenario report and tests must run the same code.
+- S4 | All three scenarios are defined now (shared builder); scenario 2/3 calibration follows in S15 | Avoids writing the builder twice.
