@@ -22,12 +22,13 @@ use crate::runs::{RunJob, execute};
 use crate::state::{AppState, MAX_INJECTED, TIME_LIMITS_MS};
 use crate::store::RunRecord;
 use crate::views::{
-    About, BaseSeqRequest, CreateSessionRequest, EditRequest, FreezeRequest, GeometryRequest,
+    About, ApiErrorBody, BaseSeqRequest, CreateSessionRequest, EditRequest, FreezeRequest, GeometryRequest,
     GeometryResponse, Health, InjectRequest, PlanState, RunInfo, SessionView, SolveRequest,
 };
 
 pub type App = State<Arc<AppState>>;
 
+#[utoipa::path(get, path = "/api/v1/health", tag = "meta", responses((status = 200, body = Health)))]
 pub async fn health(State(app): App) -> Json<Health> {
     Json(Health {
         status: "ok".into(),
@@ -42,6 +43,7 @@ pub async fn health(State(app): App) -> Json<Health> {
     })
 }
 
+#[utoipa::path(get, path = "/api/v1/scenarios", tag = "meta", responses((status = 200, body = Vec<Object>, description = "ScenarioInfo list")))]
 pub async fn scenarios(State(app): App) -> Json<Vec<ScenarioInfo>> {
     Json(app.scenarios.iter().map(|s| s.info.clone()).collect())
 }
@@ -63,6 +65,7 @@ impl FromRequestParts<Arc<AppState>> for ClientIp {
     }
 }
 
+#[utoipa::path(post, path = "/api/v1/sessions", tag = "sessions", request_body = CreateSessionRequest, responses((status = 200, body = SessionView), (status = 429, body = ApiErrorBody)))]
 pub async fn create_session(
     State(app): App,
     ip: ClientIp,
@@ -87,12 +90,14 @@ pub async fn create_session(
     Ok(Json(app.view(&s)?))
 }
 
+#[utoipa::path(get, path = "/api/v1/sessions/{id}", tag = "sessions", params(("id" = Uuid, Path, description = "session id")), responses((status = 200, body = SessionView), (status = 404, body = ApiErrorBody)))]
 pub async fn get_session(State(app): App, Path(id): Path<Uuid>) -> ApiResult<Json<SessionView>> {
     let h = app.session(id).await?;
     let s = h.lock().await;
     Ok(Json(app.view(&s)?))
 }
 
+#[utoipa::path(post, path = "/api/v1/sessions/{id}/edit", tag = "plan", params(("id" = Uuid, Path, description = "session id")), request_body = EditRequest, responses((status = 200, body = PlanState), (status = 404, body = ApiErrorBody), (status = 409, body = ApiErrorBody), (status = 422, body = ApiErrorBody)))]
 pub async fn edit(
     State(app): App,
     Path(id): Path<Uuid>,
@@ -131,6 +136,7 @@ async fn move_cursor(app: &AppState, id: Uuid, base_seq: u32, forward: bool) -> 
     Ok(Json(s.plan_state()?))
 }
 
+#[utoipa::path(post, path = "/api/v1/sessions/{id}/undo", tag = "plan", params(("id" = Uuid, Path, description = "session id")), request_body = BaseSeqRequest, responses((status = 200, body = PlanState), (status = 404, body = ApiErrorBody), (status = 409, body = ApiErrorBody), (status = 422, body = ApiErrorBody)))]
 pub async fn undo(
     State(app): App,
     Path(id): Path<Uuid>,
@@ -139,6 +145,7 @@ pub async fn undo(
     move_cursor(&app, id, r.base_seq, false).await
 }
 
+#[utoipa::path(post, path = "/api/v1/sessions/{id}/redo", tag = "plan", params(("id" = Uuid, Path, description = "session id")), request_body = BaseSeqRequest, responses((status = 200, body = PlanState), (status = 404, body = ApiErrorBody), (status = 409, body = ApiErrorBody), (status = 422, body = ApiErrorBody)))]
 pub async fn redo(
     State(app): App,
     Path(id): Path<Uuid>,
@@ -147,6 +154,7 @@ pub async fn redo(
     move_cursor(&app, id, r.base_seq, true).await
 }
 
+#[utoipa::path(post, path = "/api/v1/sessions/{id}/reset", tag = "plan", params(("id" = Uuid, Path, description = "session id")), request_body = BaseSeqRequest, responses((status = 200, body = PlanState), (status = 404, body = ApiErrorBody), (status = 409, body = ApiErrorBody), (status = 422, body = ApiErrorBody)))]
 pub async fn reset(
     State(app): App,
     Path(id): Path<Uuid>,
@@ -172,6 +180,7 @@ pub async fn reset(
     Ok(Json(s.plan_state()?))
 }
 
+#[utoipa::path(post, path = "/api/v1/sessions/{id}/freeze", tag = "shift", params(("id" = Uuid, Path, description = "session id")), request_body = FreezeRequest, responses((status = 200, body = PlanState), (status = 404, body = ApiErrorBody), (status = 409, body = ApiErrorBody), (status = 422, body = ApiErrorBody)))]
 #[allow(clippy::many_single_char_names)] // h, s, p, r as in the other handlers
 pub async fn freeze_handler(
     State(app): App,
@@ -194,6 +203,7 @@ pub async fn freeze_handler(
     Ok(Json(s.plan_state()?))
 }
 
+#[utoipa::path(post, path = "/api/v1/sessions/{id}/inject", tag = "shift", params(("id" = Uuid, Path, description = "session id")), request_body = InjectRequest, responses((status = 200, body = SessionView), (status = 404, body = ApiErrorBody), (status = 409, body = ApiErrorBody), (status = 422, body = ApiErrorBody)))]
 pub async fn inject(
     State(app): App,
     Path(id): Path<Uuid>,
@@ -248,6 +258,7 @@ pub async fn inject(
     Ok(Json(app.view(&s)?))
 }
 
+#[utoipa::path(post, path = "/api/v1/sessions/{id}/geometries", tag = "map", params(("id" = Uuid, Path, description = "session id")), request_body = GeometryRequest, responses((status = 200, body = GeometryResponse), (status = 400, body = ApiErrorBody)))]
 pub async fn geometries(
     State(app): App,
     Path(id): Path<Uuid>,
@@ -278,6 +289,7 @@ pub async fn geometries(
     Ok(resp)
 }
 
+#[utoipa::path(post, path = "/api/v1/sessions/{id}/solve", tag = "solve", params(("id" = Uuid, Path, description = "session id")), request_body = SolveRequest, responses((status = 202, body = RunInfo), (status = 400, body = ApiErrorBody), (status = 409, body = ApiErrorBody), (status = 429, body = ApiErrorBody)))]
 pub async fn solve(
     State(app): App,
     Path(id): Path<Uuid>,
@@ -396,6 +408,7 @@ fn default_engine(app: &AppState, mode: &SolveMode) -> String {
     }
 }
 
+#[utoipa::path(get, path = "/api/v1/sessions/{id}/runs/{run_id}/events", tag = "solve", params(("id" = Uuid, Path, description = "session id"), ("run_id" = Uuid, Path, description = "run id")), responses((status = 200, content_type = "text/event-stream", description = "SSE: queued, started, progress, incumbent, completed, failed")))]
 pub async fn events(
     State(app): App,
     Path((id, run_id)): Path<(Uuid, Uuid)>,
@@ -413,6 +426,7 @@ pub async fn events(
     ))
 }
 
+#[utoipa::path(post, path = "/api/v1/sessions/{id}/runs/{run_id}/cancel", tag = "solve", params(("id" = Uuid, Path, description = "session id"), ("run_id" = Uuid, Path, description = "run id")), responses((status = 202, description = "cancel requested")))]
 pub async fn cancel(State(app): App, Path((id, run_id)): Path<(Uuid, Uuid)>) -> ApiResult<StatusCode> {
     let handle = app
         .runs
@@ -421,14 +435,6 @@ pub async fn cancel(State(app): App, Path((id, run_id)): Path<(Uuid, Uuid)>) -> 
         .ok_or_else(|| ApiError::not_found("run"))?;
     handle.cancel.store(true, std::sync::atomic::Ordering::SeqCst);
     Ok(StatusCode::ACCEPTED)
-}
-
-pub async fn not_implemented() -> ApiError {
-    ApiError::new(
-        StatusCode::NOT_IMPLEMENTED,
-        "not_implemented",
-        "available in a later stage",
-    )
 }
 
 pub async fn api_not_found() -> ApiError {
@@ -440,4 +446,64 @@ pub fn json_headers() -> HeaderMap {
     let mut h = HeaderMap::new();
     h.insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
     h
+}
+
+/// The OpenAPI 3.1 document of `/api/v1` (served at `/api/v1/openapi.json`).
+#[derive(utoipa::OpenApi)]
+#[openapi(
+    info(
+        title = "VIENNA DISPATCH API",
+        version = "1.0.0",
+        description = "Dispatch control room demo: sessions, edits, freeze, rush orders, solves with SSE."
+    ),
+    paths(
+        health,
+        scenarios,
+        create_session,
+        get_session,
+        edit,
+        undo,
+        redo,
+        reset,
+        freeze_handler,
+        inject,
+        geometries,
+        solve,
+        events,
+        cancel,
+        openapi_json
+    ),
+    components(schemas(
+        Health,
+        About,
+        crate::views::SolverInfo,
+        SessionView,
+        crate::views::ProblemView,
+        PlanState,
+        RunInfo,
+        crate::views::Limits,
+        CreateSessionRequest,
+        EditRequest,
+        BaseSeqRequest,
+        FreezeRequest,
+        InjectRequest,
+        GeometryRequest,
+        crate::views::LegKey,
+        crate::views::LegGeometry,
+        GeometryResponse,
+        SolveRequest,
+        ApiErrorBody,
+        crate::views::ErrorBody,
+        crate::views::QueuedEvent,
+        crate::views::StartedEvent,
+        crate::views::IncumbentEvent,
+        crate::views::CompletedEvent
+    ))
+)]
+#[derive(Debug)]
+pub struct ApiDoc;
+
+#[utoipa::path(get, path = "/api/v1/openapi.json", tag = "meta", responses((status = 200, description = "this document")))]
+pub async fn openapi_json() -> Json<utoipa::openapi::OpenApi> {
+    Json(<ApiDoc as utoipa::OpenApi>::openapi())
 }

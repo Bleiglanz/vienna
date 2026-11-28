@@ -6,6 +6,22 @@ One Rust binary serves the API, the React UI, the vector basemap and the routing
 
 ![Optimised plan](artifacts/m1/04-optimized.png)
 
+## What it does
+
+- **Plan by hand**: drag stops between tours, onto *New trip* (reload at the depot) or into *Unassigned* — in the tour tree or directly in the Gantt chart. Every breach (late arrival, capacity in kg/crates/pallets incl. returned empties, missing tail lift / chilling / inner-city permit, shift overrun, EU 4.5 h driving limit) shows at once in tree, Gantt and map.
+- **Optimise**: global, only the ticked tours, or re-sequence within trips; engines `vrp-core` 1.25 and a built-in local search behind one interface with visible capability negotiation; live route previews twice a second; the result is applied only if it is no worse.
+- **Shift in motion**: play the day (1×–300×) with trucks moving along the streets; *Freeze here* locks what has been driven; a breakdown sends a truck's remaining stops back to the pool; rush pickups are placed by clicking the map; re-optimisation respects goods on board and sends fresh goods out from a depot.
+- **Three scenarios**: *Morning wave* (36 stops, 6 vehicles), *Innere Stadt* (vans, tight windows, empties backhaul, reloads), *Mid-shift disruption* (opens frozen at 09:15 with a broken truck and three rush orders).
+- **Map**: offline vector basemap of Vienna, district overlay, buildings and 3D, customer names, fit-to-tour, solo mode. German and English.
+- **Public demo ready**: no login, rate limits, solve queue, session expiry, strict CSP, OpenAPI at `/api/v1/openapi.json`.
+
+| | |
+|---|---|
+| ![Baseline](artifacts/m1/01-baseline.png) | ![Violation](artifacts/m1/02-violation.png) |
+| ![Live optimisation](artifacts/m1/03-live-optimize.png) | ![Frozen with breakdown](artifacts/m2/02-frozen-breakdown.png) |
+
+Documents: [architecture](docs/ARCHITECTURE.md) · [solver interface](docs/SOLVER-INTERFACE.md) (incl. the multi-compartment extension) · [deployment](deploy/README.md) · milestone reports [M1](docs/M1-REPORT.md) · [M2](docs/M2-REPORT.md) · [M3](docs/M3-REPORT.md) · [decisions](docs/DECISIONS.md) · [specification](docs/spec/init-v3.md).
+
 ## Quick start
 
 ```bash
@@ -53,5 +69,9 @@ docs/                    spec, decisions, blockers, progress, milestone reports
 - *Straight-line routes*: no baked routing graph — the server logs `HaversineRouter (degraded)`.
 - *Session lost after a restart*: memory store; set `DATABASE_URL`.
 - *Stale UI after a frontend change*: build the frontend before `cargo build --release` (the UI is embedded).
+
+## Limitations
+
+Breaks are one 45-minute block taken at a stop (the 15 + 30 split and breaks mid-leg are not modelled); no traffic, turn restrictions or time-dependent speeds; one hard time window per stop; rush orders are pickups; the cargo of a broken-down truck is ignored; multi-compartment vehicles are documented, not implemented; the Docker image and proxy configurations are provided but were not built or tested.
 
 Attributions: see [NOTICE.md](NOTICE.md).

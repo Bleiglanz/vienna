@@ -49,24 +49,47 @@ pub fn engines_with_threads(threads: usize) -> Vec<Arc<dyn VrpSolver>> {
     ]
 }
 
+/// The `/api/v1` routes; the OpenAPI document must list exactly these paths (S21 test).
+pub mod paths {
+    pub const HEALTH: &str = "/api/v1/health";
+    pub const SCENARIOS: &str = "/api/v1/scenarios";
+    pub const SESSIONS: &str = "/api/v1/sessions";
+    pub const SESSION: &str = "/api/v1/sessions/{id}";
+    pub const EDIT: &str = "/api/v1/sessions/{id}/edit";
+    pub const UNDO: &str = "/api/v1/sessions/{id}/undo";
+    pub const REDO: &str = "/api/v1/sessions/{id}/redo";
+    pub const RESET: &str = "/api/v1/sessions/{id}/reset";
+    pub const FREEZE: &str = "/api/v1/sessions/{id}/freeze";
+    pub const INJECT: &str = "/api/v1/sessions/{id}/inject";
+    pub const GEOMETRIES: &str = "/api/v1/sessions/{id}/geometries";
+    pub const SOLVE: &str = "/api/v1/sessions/{id}/solve";
+    pub const EVENTS: &str = "/api/v1/sessions/{id}/runs/{run_id}/events";
+    pub const CANCEL: &str = "/api/v1/sessions/{id}/runs/{run_id}/cancel";
+    pub const OPENAPI: &str = "/api/v1/openapi.json";
+    pub const ALL: [&str; 15] = [
+        HEALTH, SCENARIOS, SESSIONS, SESSION, EDIT, UNDO, REDO, RESET, FREEZE, INJECT, GEOMETRIES, SOLVE,
+        EVENTS, CANCEL, OPENAPI,
+    ];
+}
+
 pub fn build_router(app: Arc<AppState>) -> Router {
-    let sid = "/api/v1/sessions/{id}";
+    use paths as p;
     let api = Router::new()
-        .route("/api/v1/health", get(api::health))
-        .route("/api/v1/scenarios", get(api::scenarios))
-        .route("/api/v1/sessions", post(api::create_session))
-        .route(sid, get(api::get_session))
-        .route(&format!("{sid}/edit"), post(api::edit))
-        .route(&format!("{sid}/undo"), post(api::undo))
-        .route(&format!("{sid}/redo"), post(api::redo))
-        .route(&format!("{sid}/reset"), post(api::reset))
-        .route(&format!("{sid}/freeze"), post(api::freeze_handler))
-        .route(&format!("{sid}/inject"), post(api::inject))
-        .route(&format!("{sid}/geometries"), post(api::geometries))
-        .route(&format!("{sid}/solve"), post(api::solve))
-        .route(&format!("{sid}/runs/{{run_id}}/events"), get(api::events))
-        .route(&format!("{sid}/runs/{{run_id}}/cancel"), post(api::cancel))
-        .route("/api/v1/openapi.json", get(api::not_implemented))
+        .route(p::HEALTH, get(api::health))
+        .route(p::SCENARIOS, get(api::scenarios))
+        .route(p::SESSIONS, post(api::create_session))
+        .route(p::SESSION, get(api::get_session))
+        .route(p::EDIT, post(api::edit))
+        .route(p::UNDO, post(api::undo))
+        .route(p::REDO, post(api::redo))
+        .route(p::RESET, post(api::reset))
+        .route(p::FREEZE, post(api::freeze_handler))
+        .route(p::INJECT, post(api::inject))
+        .route(p::GEOMETRIES, post(api::geometries))
+        .route(p::SOLVE, post(api::solve))
+        .route(p::EVENTS, get(api::events))
+        .route(p::CANCEL, post(api::cancel))
+        .route(p::OPENAPI, get(api::openapi_json))
         .route("/api/{*rest}", get(api::api_not_found).post(api::api_not_found))
         // gzip for JSON; the default predicate skips text/event-stream
         .layer(CompressionLayer::new().gzip(true));

@@ -115,3 +115,7 @@ Server guards (§5.8) active: per-IP token bucket for session creation (`TRUST_P
 Load sanity (`node scripts/load.mjs`, `MAX_CONCURRENT_SOLVES=2`): 20 sessions × one 2 s solve → 20/20 completed, 18 queued, total 20.1 s, peak RSS 367 MB.
 About dialog (what, how, simplified, technology, attributions, author/imprint from env). Full Playwright suite (13 specs) passes with the CSP on; `s20-about` asserts no CSP console violation.
 Deployment files written, syntax-reviewed only (no caddy/nginx/docker on this machine): `deploy/Caddyfile`, `deploy/nginx.conf`, `deploy/vienna-vrp.service`, `Dockerfile`, compose profile `app`, `deploy/README.md`.
+
+## S21 — OpenAPI and documents
+
+`utoipa` 5.5: `ToSchema` on all API view types (domain types documented as objects), `#[utoipa::path]` on every handler, `GET /api/v1/openapi.json` (OpenAPI 3.1). Router paths come from `vienna_server::paths`; `tests/openapi.rs` ✓: the document parses, its path set equals `paths::ALL`, and every documented method/path is actually routed. `docs/ARCHITECTURE.md`, `docs/SOLVER-INTERFACE.md` (incl. VROOM worked example and the multi-compartment extension) written; `scripts/doc-check.sh` ✓ (all named types, functions, endpoints and env vars exist in the sources; vrp-core names checked against its pinned source). README final.
