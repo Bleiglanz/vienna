@@ -12,3 +12,30 @@ name = "vienna-vrp"
 path = "src/main.rs"
 
 [dependencies]
+anyhow = "1.0.105"
+async-trait = "0.1.92"
+axum = { version = "0.8", features = ["macros"] }
+bytes = "1.12.2"
+chrono = { version = "0.4.45", features = ["serde"] }
+futures-util = "0.3.34"
+mime_guess = "2.0.5"
+rust-embed = { version = "8", features = ["include-exclude"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "json", "migrate", "macros"] }
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tokio-stream = { version = "0.1.19", features = ["sync"] }
+tower = { version = "0.5.3", features = ["util"] }
+tower-http = { version = "0.6", features = ["trace", "compression-gzip", "limit", "set-header"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+ts-rs = { version = "12.0.1", features = ["uuid-impl", "serde-json-impl"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+vienna-routing = { version = "0.1.0", path = "../vienna-routing" }
+vienna-scenarios = { version = "0.1.0", path = "../vienna-scenarios" }
+vrp-domain = { version = "0.1.0", path = "../vrp-domain" }
+
+[dev-dependencies]
+bytes = "1.12.2"
+http-body-util = "0.1.5"

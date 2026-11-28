@@ -14,7 +14,7 @@ pub mod solver;
 pub mod testkit;
 pub mod types;
 
-pub use edit::{EditOp, ItemRef, apply_edit};
+pub use edit::{EditOp, EntryLabel, ItemRef, apply_edit};
 pub use error::{ConstraintError, DomainError};
 pub use eval::{evaluate, evaluate_route, place_breaks};
 pub use finisher::{LocalSearchSolver, finish, merge_trips};

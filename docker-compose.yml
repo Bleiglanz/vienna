@@ -1,0 +1,33 @@
+# PostgreSQL for local runs: `docker compose up -d db`.
+# Profile `app` builds and runs the server image (provided, not built or verified — answer G3).
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: vienna
+      POSTGRES_PASSWORD: vienna
+      POSTGRES_DB: vienna
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - vienna-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vienna -d vienna"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    profiles: ["app"]
+    build: .
+    environment:
+      DATABASE_URL: postgres://vienna:vienna@db:5432/vienna
+      BIND_ADDR: 0.0.0.0:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  vienna-db:

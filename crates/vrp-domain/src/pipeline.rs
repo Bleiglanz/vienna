@@ -33,7 +33,13 @@ pub fn run(
         engine_task.time_limit = task.time_limit.mul_f64(0.8);
     }
     let out = engine.solve(&engine_task, observer)?;
-    let deadline = (!task.deterministic()).then(|| t0 + task.time_limit.max(Duration::from_millis(200)));
+    let deadline = (!task.deterministic()).then(|| {
+        if observer.cancelled() {
+            Instant::now() + Duration::from_millis(100)
+        } else {
+            t0 + task.time_limit.max(Duration::from_millis(200))
+        }
+    });
     let plan = finish(task, &out.plan, &caps, deadline);
     plan.validate(&task.problem)
         .map_err(|e| SolveError::Engine(format!("result invalid: {e}")))?;

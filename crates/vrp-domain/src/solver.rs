@@ -155,6 +155,10 @@ pub trait SolveObserver: Send + Sync {
     fn on_progress(&self, tick: ProgressTick) -> ControlFlow<()>;
     /// A new best complete plan.
     fn on_incumbent(&self, plan: &Plan);
+    /// Has the run been cancelled? Lets the finisher stop early. Default: never.
+    fn cancelled(&self) -> bool {
+        false
+    }
 }
 
 /// An observer that ignores everything (tests, scenario building).
@@ -178,7 +182,7 @@ pub enum SolveError {
     Engine(String),
 }
 
-pub trait VrpSolver: Send + Sync {
+pub trait VrpSolver: Send + Sync + std::fmt::Debug {
     /// "local-search" | "vrp-core"
     fn name(&self) -> &'static str;
     fn capabilities(&self) -> SolverCapabilities;

@@ -20,3 +20,10 @@
 - S4 | No ◇ value changed: Appendix A defaults kept | Targets 1–5 hold with them; D6 (≥ 3 h continuous driving in the baseline) measures 2.5 h — left as measured per R6 (no weaker target stated, no ◇ value drives continuous driving).
 - S4 | Solve pipeline (`vrp_domain::pipeline::run`: engine → finisher → validate → K1–K5 → scope) lives in the domain crate | Server, scenario report and tests must run the same code.
 - S4 | All three scenarios are defined now (shared builder); scenario 2/3 calibration follows in S15 | Avoids writing the builder twice.
+- S5 | Freeze and inject endpoints implemented now (not 501) | The domain logic exists already; S12/S13 add their tests and UI.
+- S5 | `Health` carries an extra `about` object (author/imprint from env) | The About dialog needs it; additive to §5.5.
+- S5 | SSE `started` carries `missing: [capability]` | The substitution toast names the missing capability (Appendix F `substituted`); additive.
+- S5 | `SolveObserver::cancelled()` default method; `VrpSolver: Debug` | The finisher stops 100 ms after a cancel; the engine registry is part of a Debug state. Both additive.
+- S5 | Server keeps a write-through in-memory session cache (loaded from the store on a miss) | Edits stay O(1) in Postgres mode; restarts reload from the database.
+- S5 | Leg geometries are prefixed/suffixed with the requested pin positions | Routes visibly reach the pins instead of ending at the snapped node.
+- S5 | Docker unavailable: Postgres verification uses `scripts/pg.sh` (user-level cluster on 127.0.0.1:54329, same URL as compose) | §S5 fallback allows memory-only; a real Postgres is better evidence.

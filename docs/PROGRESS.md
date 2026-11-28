@@ -41,3 +41,10 @@ Vertex count is near the low end of the expected 150–400 k: every OSM node on 
 ```
 
 Appendix D scenario 1: target 1 ✓ (6 vehicles, 1 trip each, 2 violations, 0 unassigned) · 2 ✓ (5/5: 0/0, 3 vehicles, 61–64 %, multi-trip 5/5) · 3 ✓ (test) · 4 ✓ (264 min) · 5 ✓ (test) · 6 ✗ measured 2.5 h.
+
+## S5 — Server
+
+`cargo test -p vienna-server`: 15 API integration tests (sessions, every EditOp incl. new trip, 409 stale/solving, 422 break move / K5, undo/redo/reset + truncation, global SSE started/progress/incumbent/completed, regional, substitution, cancel < 1.5 s, queue position, geometries, Range 206/416/HEAD, glyph fallback, robots, SPA fallback, gzip on API but not tiles/SSE) + 1 range unit test + store tests (MemStore; PgStore against PostgreSQL 16 at 127.0.0.1:54329) — all pass.
+Release binary 71.1 MB (assets embedded). Startup 0.30 s (routing load 0.13 s, scenarios 0.15 s).
+`node scripts/smoke.mjs` against the release binary with `DATABASE_URL`: SMOKE OK in 2.1 s (events started 1, progress 10, incumbent 4, completed 1; applied, 3 vehicles, 0 breaches).
+Restart: `GET /sessions/{id}` after a server restart returns seq 2 (optimize) — session survives.
