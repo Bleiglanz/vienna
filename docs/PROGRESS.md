@@ -94,3 +94,7 @@ Scenario 3: frozen at 09:15, one disabled vehicle, 11 unassigned, K1–K5 hold (
 ## S16 — Gantt drag-and-drop, zoom and pan
 
 `e2e/s16-gantt.spec.ts` ✓: a T1 block dragged into lane T2 near 10:00 (ghost + insertion marker) → the stop is under T2 in the tree; wheel zoom widens a 30-minute cell by > 30 %; dragging the axis pans; *Reset zoom* restores the 10-hour domain. Unit test `moves.test.ts` proves tree and Gantt build identical `MoveItem` requests for the same move. Fix: the non-passive wheel listener is attached once the plan (and the SVG) exists.
+
+## S17 — Map extras
+
+`e2e/s17-map.spec.ts` ✓: Districts (on by default) toggles `district-lines`/`district-numbers`; Names shows `stop-names` from zoom 14; 3D sets pitch 50° and adds a `fill-extrusion` layer on the buildings source layer (height attribute, 10 m fallback), off resets pitch/bearing; selecting a vehicle card fits the map to its legs (centre moves); Solo hides the other tours' stops (rendered stop features drop) and draws their routes at 12 % opacity. Buildings layer visible from zoom 14 in the Appendix C tokens. Screenshots s17-3d.png, s17-solo.png.
