@@ -107,3 +107,11 @@ Scenario 3: frozen at 09:15, one disabled vehicle, 11 unassigned, K1–K5 hold (
 
 `src/i18n`: typed keys (`de.ts` is `Record<Key, string>`, so a missing key fails `tsc`), `t(key, args)`, `Intl` with en-GB / de-AT, language from `navigator.language`, persisted, `<html lang>` updated. All UI strings, violation pills, constraint sentences (K1–K5), toasts and history labels (`labelText`, shown in the Undo tooltip) go through `t`; scenario titles from `LocalizedText`; basemap labels stay German. `npm run lint:strings` fails the build on untranslated JSX text in `src/components`.
 `e2e/s19-i18n.spec.ts` ✓ (Optimieren / Kosten / decimal comma, back to English) and ✓ no ribbon element outside its box and no clipped button in German at 1440×900. KPI units moved into the tile labels so values fit at 1440 px.
+
+## S20 — Public hosting
+
+Server guards (§5.8) active: per-IP token bucket for session creation (`TRUST_PROXY` → last X-Forwarded-For hop), `MAX_SESSIONS`, TTL sweeper every 10 min (+ cache eviction), 64 KB body limit, history ≤ 200, ≤ 12 rush orders, fixed time limits, `nosniff`, `no-referrer`, CSP (`'self'`, `blob:` workers/images, `data:` images, inline styles), `X-Robots-Tag: noindex` + `<meta name="robots">`, `robots.txt`, SSE keep-alive comment every 15 s, client IPs never logged.
+`crates/vienna-server/tests/guards.rs`: 11th session in a minute → 429; MAX_SESSIONS → 429 busy; 70 KB body → 413; headers present; sweeper with TTL 0 deletes the session; one solve slot → three sessions' runs complete FIFO with `queued` events — 6/6 pass.
+Load sanity (`node scripts/load.mjs`, `MAX_CONCURRENT_SOLVES=2`): 20 sessions × one 2 s solve → 20/20 completed, 18 queued, total 20.1 s, peak RSS 367 MB.
+About dialog (what, how, simplified, technology, attributions, author/imprint from env). Full Playwright suite (13 specs) passes with the CSP on; `s20-about` asserts no CSP console violation.
+Deployment files written, syntax-reviewed only (no caddy/nginx/docker on this machine): `deploy/Caddyfile`, `deploy/nginx.conf`, `deploy/vienna-vrp.service`, `Dockerfile`, compose profile `app`, `deploy/README.md`.

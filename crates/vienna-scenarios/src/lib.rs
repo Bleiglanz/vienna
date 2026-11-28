@@ -279,8 +279,17 @@ pub fn naive_baseline(p: &Problem) -> Plan {
 /// vehicle: the dispatcher sends the van back to reload (scenario 2, Appendix A.2).
 fn split_overloaded(p: &Problem, plan: &mut Plan) {
     for (r, v) in plan.routes.iter_mut().zip(&p.vehicles) {
-        let fits = |l: LoadVector| l.weight_kg <= v.capacity.weight_kg && l.crates <= v.capacity.crates && l.pallets <= v.capacity.pallets;
-        let jobs: Vec<&Job> = r.items.iter().filter_map(|i| i.job_id()).filter_map(|id| p.jobs.iter().find(|j| j.id == id)).collect();
+        let fits = |l: LoadVector| {
+            l.weight_kg <= v.capacity.weight_kg
+                && l.crates <= v.capacity.crates
+                && l.pallets <= v.capacity.pallets
+        };
+        let jobs: Vec<&Job> = r
+            .items
+            .iter()
+            .filter_map(|i| i.job_id())
+            .filter_map(|id| p.jobs.iter().find(|j| j.id == id))
+            .collect();
         let mut trips: Vec<Vec<&Job>> = vec![Vec::new()];
         for j in jobs {
             let mut cand = trips.last().cloned().unwrap_or_default();
@@ -292,7 +301,8 @@ fn split_overloaded(p: &Problem, plan: &mut Plan) {
                 load = load.sub(x.delivery).add(x.pickup_empties);
                 ok &= fits(load);
             }
-            let can_split = trips.len() < usize::from(v.max_trips) && trips.last().is_some_and(|t| !t.is_empty());
+            let can_split =
+                trips.len() < usize::from(v.max_trips) && trips.last().is_some_and(|t| !t.is_empty());
             if ok || !can_split {
                 if let Some(t) = trips.last_mut() {
                     t.push(j);

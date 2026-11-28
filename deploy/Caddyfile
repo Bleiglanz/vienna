@@ -1,0 +1,25 @@
+# Caddy: TLS + reverse proxy to the single binary. Replace the host name.
+dispatch.example.org {
+	encode zstd gzip {
+		# never compress tiles (range requests) or SSE
+		match {
+			not path /tiles/* /api/v1/sessions/*/runs/*/events
+		}
+	}
+
+	# Solve progress is streamed: no buffering, long read timeout.
+	@events path /api/v1/sessions/*/runs/*/events
+	reverse_proxy @events 127.0.0.1:8080 {
+		flush_interval -1
+		transport http {
+			read_timeout 180s
+		}
+	}
+
+	reverse_proxy 127.0.0.1:8080 {
+		header_up X-Forwarded-For {remote_host}
+		transport http {
+			read_timeout 120s
+		}
+	}
+}
