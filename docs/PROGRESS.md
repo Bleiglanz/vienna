@@ -119,3 +119,8 @@ Deployment files written, syntax-reviewed only (no caddy/nginx/docker on this ma
 ## S21 — OpenAPI and documents
 
 `utoipa` 5.5: `ToSchema` on all API view types (domain types documented as objects), `#[utoipa::path]` on every handler, `GET /api/v1/openapi.json` (OpenAPI 3.1). Router paths come from `vienna_server::paths`; `tests/openapi.rs` ✓: the document parses, its path set equals `paths::ALL`, and every documented method/path is actually routed. `docs/ARCHITECTURE.md`, `docs/SOLVER-INTERFACE.md` (incl. VROOM worked example and the multi-compartment extension) written; `scripts/doc-check.sh` ✓ (all named types, functions, endpoints and env vars exist in the sources; vrp-core names checked against its pinned source). README final.
+
+## S22 — Final gate
+
+`e2e/storyline.spec.ts` ✓: §1.1 steps 1–10 at 1920×1080 in one run (baseline 6 vehicles / 2 breaches → Gantt drag of C01 onto T1 shows MissingSkill in tree, Gantt and map → undo → Optimize 10 s with live previews: fewer vehicles, 0 breaches, lower cost and CO₂ → Optimize selected + Re-sequence → play at 300×, scrub to 09:15 → freeze with breakdown → rush order by map click (clock stays at 09:15) → Optimize: 0 open, 0 breaches, fresh goods only after a reload → Innere Stadt and Mid-shift disruption (opens frozen) → German, districts, 3D) and steps 1–3 at 1440×900 ✓. Fix found by the storyline: reloading the same session after an injection reset the clock to the scenario start.
+`scripts/check.sh` OK. Final binary (76.9 MB) from an empty directory with PostgreSQL: ready in 0.28 s, smoke OK, edit p50 10.1 ms / p95 11.0 ms, all 15 Playwright specs pass, RSS 344 MB idle / 372 MB after the suite. `docs/M3-REPORT.md` written.

@@ -24,9 +24,12 @@ export function App() {
     void boot()
   }, [boot])
   // initial clock per session
+  const sessionId = session?.session_id
+  const initialClock = session?.initial_clock
   useEffect(() => {
-    if (session) clock.set(session.initial_clock)
-  }, [session?.session_id, session])
+    // only when another session opens — not when the same session's problem is reloaded (rush order)
+    if (sessionId && initialClock != null) clock.set(initialClock)
+  }, [sessionId]) // eslint-disable-line react-hooks/exhaustive-deps
   // global shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
