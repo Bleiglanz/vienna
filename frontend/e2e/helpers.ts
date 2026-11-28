@@ -71,6 +71,16 @@ export async function center(page: Page, sel: ReturnType<Page['locator']>) {
   return { x: (b?.x ?? 0) + (b?.width ?? 0) / 2, y: (b?.y ?? 0) + (b?.height ?? 0) / 2 }
 }
 
+export const runsDone = (page: Page) => storeState<number>(page, '(s) => s.runsDone')
+
+/** Clicks `testId` and waits until that run has ended. */
+export async function runVia(page: Page, testId: string) {
+  const before = await runsDone(page)
+  await page.getByTestId(testId).click()
+  await page.waitForFunction((n) => (window as unknown as { __vienna: { store: { getState: () => { runsDone: number } } } }).__vienna.store.getState().runsDone > n, before, { timeout: 90_000 })
+}
+
+/** Waits until no run is active. */
 export async function waitIdleRun(page: Page) {
-  await page.waitForFunction(() => !(window as unknown as { __vienna: { store: { getState: () => { run: unknown } } } }).__vienna.store.getState().run, null, { timeout: 60_000 })
+  await page.waitForFunction(() => !(window as unknown as { __vienna: { store: { getState: () => { run: unknown } } } }).__vienna.store.getState().run, null, { timeout: 90_000 })
 }

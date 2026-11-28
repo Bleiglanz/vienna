@@ -55,6 +55,8 @@ export interface Store {
   toasts: Toast[]
   ui: UiState
   loading: boolean
+  /** Number of runs that ended (completed or failed); e2e waits on it. */
+  runsDone: number
   boot: () => Promise<void>
   loadScenario: (scenarioId: string) => Promise<void>
   edit: (op: EditOp, pendingKey?: string) => Promise<boolean>
@@ -230,8 +232,10 @@ export const useStore = create<Store>((set, get) => {
       const done = JSON.parse((m as MessageEvent).data) as CompletedEvent
       es.close()
       const before = get().state?.evaluated.kpis
-      set({ run: null })
-      adopt(done.state)
+      // one atomic update: no frame where the run is over but the old state is still shown
+      set((st) => ({ run: null, state: done.state, preview: null, pending: null, runsDone: st.runsDone + 1 }))
+      const sv = get().session
+      if (sv) void fetchGeometries(sv.session_id, done.state.evaluated, sv, bump)
       if (before) get().toast(summary(before, done.state.evaluated.kpis, done.applied), done.applied ? 'ok' : 'info')
     })
     es.addEventListener('failed', (m) => {
@@ -242,7 +246,7 @@ export const useStore = create<Store>((set, get) => {
       } catch {
         msg = '?'
       }
-      set({ run: null, preview: null })
+      set((st) => ({ run: null, preview: null, runsDone: st.runsDone + 1 }))
       get().toast(t('run_failed', { msg }), 'bad')
     })
   }
@@ -258,6 +262,7 @@ export const useStore = create<Store>((set, get) => {
     pending: null,
     toasts: [],
     loading: true,
+    runsDone: 0,
     ui: {
       engine: null,
       timeLimitMs: 10000,

@@ -5,6 +5,7 @@ baked/*
 !baked/.gitkeep
 .cache/
 artifacts/*
+!artifacts/m1/**
 !artifacts/m1/
 !artifacts/m2/
 !artifacts/m3/

@@ -62,3 +62,7 @@ Screenshots: artifacts/s6-map.png, s7-baseline.png, s7-violation.png, s7-new-tri
 - cancel after 1 s returned in 1.06 s; a 2 s limit took 2.0004 s; 4 incumbents and 34 progress ticks in a 5 s run.
 `scenario-report` 10 s: vrp-core 1213 € / 1226 € (62–63 % of baseline, 3 vehicles, 0 breaches).
 `scripts/smoke.mjs` (default engine vrp-core) OK; `e2e/s8-solve.spec.ts` OK.
+
+## S10 — M1 package
+
+`scripts/run.sh` written. Single-binary proof: binary (76.2 MB) copied to an empty directory, started with only `DATABASE_URL`: ready in 0.30 s; `node scripts/smoke.mjs` OK; edit latency p50 9.7 ms / p95 10.6 ms (Postgres); Playwright s6, s7, s8 all pass (after fixing a store race on `completed` and making the test wait on a run counter). Screenshots in `artifacts/m1/`. `docs/M1-REPORT.md` written. README first version.
