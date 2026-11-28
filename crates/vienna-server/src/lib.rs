@@ -44,7 +44,7 @@ pub fn engines_with_threads(threads: usize) -> Vec<Arc<dyn VrpSolver>> {
         Arc::new(LocalSearchSolver),
         Arc::new(vrp_engine_core::VrpCoreSolver {
             threads,
-            mid_shift: false,
+            mid_shift: true,
         }),
     ]
 }

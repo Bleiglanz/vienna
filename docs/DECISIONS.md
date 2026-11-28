@@ -43,3 +43,4 @@
 - S9 | The residual mid-shift mapping (S14.3) was written with the adapter; `mid_shift` is advertised by the server only from S14 | One mapping function for scopes with and without prefixes.
 - S11 | The playback clock integrates real elapsed time and `pause()` adds the time since the last frame | Under CPU load headless Chromium delivers sparse animation frames; the clock must still advance by `dt × speed`.
 - S11 | Render counters (`__vienna.renders`) exist only with `?e2e=1` | S11 exit check: no React render per frame.
+- S14 | Both engines return the same plan cost (1731.13 €) on the frozen fixture in every run | The residual problem after 09:15 is small; the finisher's strict insertion plus local search reach the same optimum. Reported as measured.

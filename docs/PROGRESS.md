@@ -80,3 +80,7 @@ Frontend: `e2e/s12-freeze.spec.ts` ✓ (clock 09:15, freeze with breakdown of an
 
 Backend: `rush_orders` API test (origin rush, delivery 0, window [at, at+3 h], district 22 from the polygons, location appended, problem_rev 1, outside bbox → 422 `not_routable`, undo → rev 0 without R01, redo, 13th order → 422 `inject_limit`) and `injected_matrix_is_square_and_finite` — pass.
 Frontend: `e2e/s13-rush.spec.ts` ✓ (toggle, map click at 16.3585/48.2033, preset Café empties → R01 with RUSH tag in Unassigned, dragged onto V1 → accepted). The new pin pulses once (feature-state transition) and keeps the rush ring.
+
+## S14 — Mid-shift optimisation
+
+Fixture = scenario 3 builder (scenario 1 → deterministic local search seed 7 / 6000 evaluations → finish → freeze 09:15 with the used truck with the most unlocked stops → rush orders R01–R03). `crates/vrp-engine-core/tests/midshift.rs` (ChRouter): fixture frozen with exactly one disabled vehicle and ≥ 4 unassigned, K1–K5 hold; local-search 5 × 5 s: 0 violations, unassigned 0 in 5/5 (1731.13 € each); vrp-core residual mapping (cases A/B/C, `__pin`/`__fresh` skills, start at the last locked stop with reduced capacity, fixed cost 0) 5 × 5 s: 0 violations, unassigned 0 in 5/5 (1731.13 € each; frozen plan with 11 open orders: 1092.52 €). Fresh deliveries on on-road vehicles only after a reload. Server: `mid_shift = true` for vrp-core; API test confirms a frozen session runs vrp-core without substitution.
