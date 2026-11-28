@@ -13,6 +13,7 @@ import { useLang } from './i18n'
 import { getGeometry, legKey } from './store/store'
 
 import { countRender } from './lib/e2e'
+import { useScale } from './store/scale'
 
 export function App() {
   const boot = useStore((s) => s.boot)
@@ -66,5 +67,5 @@ export function App() {
 
 if (new URLSearchParams(location.search).has('e2e')) {
   const w = window as unknown as { __vienna: Record<string, unknown> }
-  w.__vienna = { ...(w.__vienna ?? {}), store: useStore, clock: clockStore, clockApi: clock, geometry: getGeometry, legKey }
+  w.__vienna = { ...(w.__vienna ?? {}), store: useStore, clock: clockStore, clockApi: clock, geometry: getGeometry, legKey, scale: useScale }
 }

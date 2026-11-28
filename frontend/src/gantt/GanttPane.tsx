@@ -134,6 +134,7 @@ export function GanttPane() {
   dragRef.current = drag
   countRender('gantt')
   const d = displayed(s)
+  const hasPlan = !!d && !!s.session
   const p = s.session?.problem
   const plotW = Math.max(100, size.w - LABEL_W)
   const lanesH = Math.max(60, size.h - SCRUB_H - AXIS_H - STRIP_H)
@@ -200,7 +201,7 @@ export function GanttPane() {
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [plotW])
+  }, [plotW, hasPlan])
 
   const grid = useMemo(() => {
     const out: number[] = []

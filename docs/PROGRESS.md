@@ -90,3 +90,7 @@ Fixture = scenario 3 builder (scenario 1 → deterministic local search seed 7 /
 Scenario 2 baseline: 4 vehicles, 7 trips, 3 violations, 0 unassigned (target 7 ✓). `scenario-report --scenario innere-stadt-crunch --runs 5`: local-search 637.4–637.5 €, vrp-core 637.4–639.3 € (71 % of baseline), 0 breaches, 0 unassigned, 3 vehicles and a van with ≥ 2 trips in 10/10 runs (target 7 ✓). Target 8 test ✓.
 Scenario 3: frozen at 09:15, one disabled vehicle, 11 unassigned, K1–K5 hold (target 9 ✓); global 5–10 s: 0 unassigned and 0 violations in 5/5 runs for both engines (target 10 ✓).
 `e2e/m2.spec.ts` ✓: scenario 1 optimize → 09:15 freeze with breakdown → rush order by map click → optimize → Unassigned 0, Breaches 0; scenario 3 opens frozen with ≥ 4 open orders → optimize → 0 unassigned; scenario 2 optimize → a vehicle with two trips, 0 breaches. Screenshots in `artifacts/m2/`.
+
+## S16 — Gantt drag-and-drop, zoom and pan
+
+`e2e/s16-gantt.spec.ts` ✓: a T1 block dragged into lane T2 near 10:00 (ghost + insertion marker) → the stop is under T2 in the tree; wheel zoom widens a 30-minute cell by > 30 %; dragging the axis pans; *Reset zoom* restores the 10-hour domain. Unit test `moves.test.ts` proves tree and Gantt build identical `MoveItem` requests for the same move. Fix: the non-passive wheel listener is attached once the plan (and the SVG) exists.
