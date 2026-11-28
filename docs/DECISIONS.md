@@ -27,3 +27,11 @@
 - S5 | Server keeps a write-through in-memory session cache (loaded from the store on a miss) | Edits stay O(1) in Postgres mode; restarts reload from the database.
 - S5 | Leg geometries are prefixed/suffixed with the requested pin positions | Routes visibly reach the pins instead of ending at the snapped node.
 - S5 | Docker unavailable: Postgres verification uses `scripts/pg.sh` (user-level cluster on 127.0.0.1:54329, same URL as compose) | §S5 fallback allows memory-only; a real Postgres is better evidence.
+- S6 | Stages S6–S8 implemented and committed together; the UI already contains the hooks of S11–S19 (playback clock, freeze menu, rush popover, layer toggles, pins, i18n) | The components are shared; writing them once avoids three rewrites. Each later stage still gets its own spec and commit.
+- S6 | MapLibre 6 worker loaded through `maplibre-gl/dist/maplibre-gl-worker.mjs?url` + `setWorkerUrl` | Vite does not emit the separate worker module otherwise ("Worker failed to load").
+- S6 | Custom map images prefixed `vd-` | The baked dark sprite already contains an `arrow` image.
+- S6 | Map container sized with width/height 100 % | `.maplibregl-map` forces `position: relative`, which collapsed an `absolute inset-0` container to 0 px.
+- S6 | Ribbon: undo/redo/reset as icon buttons with tooltips, time limit as a select, rush toggle on the map | Seven KPI tiles plus all controls must fit at 1440 px in German without overflow.
+- S7 | Drag-and-drop uses `@dnd-kit/core` draggable/droppable rows (insert-before targets) with pointer collision detection instead of `@dnd-kit/sortable` | Multi-container sorting with live reordering is fragile; insert-before targets map 1:1 onto `MoveItem` and the shared `moveOp` (same code as the Gantt).
+- S7 | Violation pills show localized skill names (`no Inner-city permit`) instead of raw ids | Appendix F `no_skill {skill}` with skill glossary labels.
+- S8 | `vitest` limited to `src/` | Playwright specs live in `e2e/`.

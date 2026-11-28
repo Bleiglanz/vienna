@@ -48,3 +48,9 @@ Appendix D scenario 1: target 1 ✓ (6 vehicles, 1 trip each, 2 violations, 0 un
 Release binary 71.1 MB (assets embedded). Startup 0.30 s (routing load 0.13 s, scenarios 0.15 s).
 `node scripts/smoke.mjs` against the release binary with `DATABASE_URL`: SMOKE OK in 2.1 s (events started 1, progress 10, incumbent 4, completed 1; applied, 3 vehicles, 0 breaches).
 Restart: `GET /sessions/{id}` after a server restart returns seq 2 (optimize) — session survives.
+
+## S6–S8 — Frontend shell, map, tree, drag-and-drop, Gantt, KPIs, live solving
+
+`npm run typecheck`, `npm test` (13 vitest unit tests: positionAt ×8, moves ×5), string lint, `npm run build` — pass. Bundle 1.48 MB JS (420 kB gzip) + MapLibre worker 557 kB.
+Playwright (Chromium, 1920×1080, SwiftShader) against the release binary: `s6-map` ✓ (routes source features = plan legs, basemap road features rendered, no console errors, no foreign requests), `s7-edit` ✓ (36 stop rows; pointer drags T1→T2 index 2, C01 onto T1 → MissingSkill pill + breaches up + red Gantt outline + map violated flag; drop on New trip of V1 → reload row, 2 trips; undo ×3, redo, reset → baseline KPIs), `s8-solve` ✓ (Optimize 5 s with preview frames, 0 breaches, cost below baseline; regional on two ticked tours leaves the other four identical; re-sequence + undo).
+Screenshots: artifacts/s6-map.png, s7-baseline.png, s7-violation.png, s7-new-trip.png, s8-live.png, s8-optimized.png.

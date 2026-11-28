@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run --passWithNoTests --dir src",
     "e2e": "playwright test",
     "lint:strings": "node scripts/lint-strings.mjs",
     "preview": "vite preview"
@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

@@ -1,0 +1,13 @@
+import { chromium } from '@playwright/test'
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const p = await b.newPage({ viewport: { width: 1920, height: 1080 } })
+p.on('console', (m) => console.log('console', m.type(), m.text().slice(0, 300)))
+p.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 500)))
+p.on('requestfailed', (r) => console.log('reqfail', r.url(), r.failure()?.errorText))
+p.on('response', (r) => { if (r.status() >= 400) console.log('http', r.status(), r.url()) })
+await p.goto('http://127.0.0.1:8080/?e2e=1')
+await p.waitForTimeout(8000)
+const st = await p.evaluate(() => { const v = window.__vienna; return { has: !!v, map: !!v?.map, loaded: v?.map?.loaded?.(), state: !!v?.store?.getState().state } })
+console.log(JSON.stringify(st))
+await p.screenshot({ path: process.argv[2] })
+await b.close()
