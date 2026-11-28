@@ -1,5 +1,5 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
-//! S21: the OpenAPI document parses and lists exactly the router's API paths.
+//! S21: the `OpenAPI` document parses and lists exactly the router's API paths.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
