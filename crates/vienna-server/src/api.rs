@@ -448,7 +448,7 @@ pub fn json_headers() -> HeaderMap {
     h
 }
 
-/// The OpenAPI 3.1 document of `/api/v1` (served at `/api/v1/openapi.json`).
+/// The `OpenAPI` 3.1 document of `/api/v1` (served at `/api/v1/openapi.json`).
 #[derive(utoipa::OpenApi)]
 #[openapi(
     info(

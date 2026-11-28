@@ -49,7 +49,7 @@ pub fn engines_with_threads(threads: usize) -> Vec<Arc<dyn VrpSolver>> {
     ]
 }
 
-/// The `/api/v1` routes; the OpenAPI document must list exactly these paths (S21 test).
+/// The `/api/v1` routes; the `OpenAPI` document must list exactly these paths (S21 test).
 pub mod paths {
     pub const HEALTH: &str = "/api/v1/health";
     pub const SCENARIOS: &str = "/api/v1/scenarios";
