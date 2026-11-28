@@ -197,5 +197,7 @@ export const en = {
   about_author: 'Author',
   about_imprint: 'Imprint',
   close: 'Close',
+  footer_demo: 'This is a demo project.',
+  footer_contact: 'Contact: {name}',
   language: 'Language',
 } as const

@@ -2,6 +2,7 @@
 import { create } from 'zustand'
 import { api, ApiError } from '../api/client'
 import type {
+  About,
   CompletedEvent, ConstraintError, EditOp, EvaluatedPlan, IncumbentEvent, Kpis, LegKey, Plan, PlanState,
   ProgressTick, QueuedEvent, RunInfo, SessionView, SolveMode, StartedEvent,
 } from '../types/generated'
@@ -55,6 +56,8 @@ export interface Store {
   toasts: Toast[]
   ui: UiState
   loading: boolean
+  /** Author / contact / imprint from the server (`GET /health`). */
+  about: About | null
   /** Number of runs that ended (completed or failed); e2e waits on it. */
   runsDone: number
   boot: () => Promise<void>
@@ -262,6 +265,7 @@ export const useStore = create<Store>((set, get) => {
     pending: null,
     toasts: [],
     loading: true,
+    about: null,
     runsDone: 0,
     ui: {
       engine: null,
@@ -278,6 +282,7 @@ export const useStore = create<Store>((set, get) => {
     },
 
     boot: async () => {
+      void api.health().then((h) => set({ about: h.about })).catch(() => undefined)
       const scenario = localStorage.getItem('vienna.scenario') ?? 'vienna-morning-wave'
       await get().loadScenario(scenario)
     },

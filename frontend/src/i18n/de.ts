@@ -189,5 +189,7 @@ export const de: Record<Key, string> = {
   about_author: 'Autor',
   about_imprint: 'Impressum',
   close: 'Schließen',
+  footer_demo: 'Dies ist ein Demo-Projekt.',
+  footer_contact: 'Kontakt: {name}',
   language: 'Sprache',
 }

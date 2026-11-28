@@ -9,6 +9,7 @@ import { MapPane } from './map/MapPane'
 import { GanttPane } from './gantt/GanttPane'
 import { Toasts } from './components/Toasts'
 import { AboutDialog } from './components/AboutDialog'
+import { Footer } from './components/Footer'
 import { useLang } from './i18n'
 import { getGeometry, legKey } from './store/store'
 
@@ -52,7 +53,7 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
   return (
-    <div className="grid h-full" style={{ gridTemplateRows: '56px minmax(0, 1fr)', gridTemplateColumns: '380px minmax(0, 1fr)' }}>
+    <div className="grid h-full" style={{ gridTemplateRows: '56px minmax(0, 1fr) 20px', gridTemplateColumns: '380px minmax(0, 1fr)' }}>
       <div className="col-span-2"><TopRibbon /></div>
       <aside className="flex min-h-0 flex-col border-r" style={{ borderColor: 'var(--line)', background: 'var(--bg)' }}>
         <div className="min-h-0 flex-1"><TourTreePane /></div>
@@ -62,6 +63,7 @@ export function App() {
         <div className="min-h-0 border-b" style={{ borderColor: 'var(--line)' }}><MapPane /></div>
         <div className="min-h-0" style={{ background: 'var(--bg)' }}><GanttPane /></div>
       </main>
+      <Footer />
       <Toasts />
       <AboutDialog />
     </div>

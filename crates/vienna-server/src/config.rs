@@ -16,6 +16,7 @@ pub struct Config {
     pub author_name: Option<String>,
     pub author_url: Option<String>,
     pub imprint_url: Option<String>,
+    pub contact_email: Option<String>,
     /// Queue length above which `solve` answers 429 `busy`.
     pub max_queue: usize,
     pub sweep_interval: Duration,
@@ -47,6 +48,7 @@ impl Default for Config {
             author_name: None,
             author_url: None,
             imprint_url: None,
+            contact_email: None,
             max_queue: 8,
             sweep_interval: Duration::from_mins(10),
         }
@@ -68,6 +70,7 @@ impl Config {
             author_name: var("AUTHOR_NAME"),
             author_url: var("AUTHOR_URL"),
             imprint_url: var("IMPRINT_URL"),
+            contact_email: var("CONTACT_EMAIL"),
             max_queue: d.max_queue,
             sweep_interval: d.sweep_interval,
         }

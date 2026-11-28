@@ -1,17 +1,12 @@
 // About this demo (S20.4).
-import { useEffect, useState } from 'react'
 import { useStore } from '../store/store'
 import { useT } from '../i18n'
-import type { Health } from '../types/generated'
 
 export function AboutDialog() {
   const tr = useT()
   const open = useStore((s) => s.ui.aboutOpen)
   const setUi = useStore((s) => s.setUi)
-  const [about, setAbout] = useState<Health['about'] | null>(null)
-  useEffect(() => {
-    if (open && !about) void fetch('/api/v1/health').then((r) => r.json()).then((h: Health) => setAbout(h.about)).catch(() => undefined)
-  }, [open, about])
+  const about = useStore((s) => s.about)
   if (!open) return null
   const sec = (title: string, body: React.ReactNode) => (
     <section className="mb-3">

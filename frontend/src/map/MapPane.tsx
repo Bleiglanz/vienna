@@ -200,7 +200,7 @@ export function MapPane() {
       minZoom: 9.5,
       maxZoom: 17,
       maxBounds: [BBOX[0] - 0.05, BBOX[1] - 0.05, BBOX[2] + 0.05, BBOX[3] + 0.05],
-      attributionControl: { compact: false },
+      attributionControl: false,
       dragRotate: false,
       pitchWithRotate: false,
       touchPitch: false,
@@ -237,6 +237,22 @@ export function MapPane() {
       mapRef.current = null
     }
   }, [])
+
+  // attribution (always visible) with the imprint link when one is configured
+  const imprint = useStore((s) => s.about?.imprint_url ?? null)
+  const imprintLabel = tr('about_imprint')
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const ctrl = new maplibregl.AttributionControl({
+      compact: false,
+      customAttribution: imprint ? `<a href="${encodeURI(imprint)}" rel="noopener">${imprintLabel}</a>` : undefined,
+    })
+    map.addControl(ctrl, 'bottom-right')
+    return () => {
+      map.removeControl(ctrl)
+    }
+  }, [imprint, imprintLabel])
 
   // overlay data follows the store
   useEffect(() => {

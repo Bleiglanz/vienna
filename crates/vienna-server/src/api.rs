@@ -39,6 +39,7 @@ pub async fn health(State(app): App) -> Json<Health> {
             author_name: app.cfg.author_name.clone(),
             author_url: app.cfg.author_url.clone(),
             imprint_url: app.cfg.imprint_url.clone(),
+            contact_email: app.cfg.contact_email.clone(),
         },
     })
 }

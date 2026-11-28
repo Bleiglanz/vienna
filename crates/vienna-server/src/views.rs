@@ -191,6 +191,8 @@ pub struct About {
     pub author_name: Option<String>,
     pub author_url: Option<String>,
     pub imprint_url: Option<String>,
+    /// Shown in the footer next to the author name.
+    pub contact_email: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, TS, utoipa::ToSchema)]
