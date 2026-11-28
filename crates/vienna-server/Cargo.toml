@@ -40,3 +40,6 @@ vrp-engine-core = { version = "0.1.0", path = "../vrp-engine-core" }
 [dev-dependencies]
 bytes = "1.12.2"
 http-body-util = "0.1.5"
+vienna-routing = { path = "../vienna-routing" }
+vienna-scenarios = { path = "../vienna-scenarios" }
+vrp-domain = { path = "../vrp-domain" }

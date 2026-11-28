@@ -74,7 +74,7 @@ function Scrubber({ width }: { width: number }) {
     void s.freeze(clockStore.getState().clock, v)
   }
   return (
-    <div className="relative flex items-center gap-2 border-b px-2" style={{ height: SCRUB_H, borderColor: 'var(--line)' }} data-testid="scrubber">
+    <div className="relative z-20 flex items-center gap-2 border-b px-2" style={{ height: SCRUB_H, borderColor: 'var(--line)', background: 'var(--bg)' }} data-testid="scrubber">
       <button ref={playBtn} className="btn h-[22px] w-[30px] justify-center px-0 text-[10px]" title={`${tr('play')} / ${tr('pause')} (Space)`} onClick={() => clock.toggle()} data-testid="play">▶</button>
       <select
         className="sel h-[22px] text-[11px]"

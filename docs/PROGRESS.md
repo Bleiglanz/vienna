@@ -70,3 +70,8 @@ Screenshots: artifacts/s6-map.png, s7-baseline.png, s7-violation.png, s7-new-tri
 ## S11 — Playback
 
 `positionAt` unit tests (8) pass. `e2e/s11-playback.spec.ts` ✓: truck feature lies < 30 m from T1's second leg geometry at a mid-leg time; playhead x matches the scale (< 2 px); 1 s at 300× advances the clock by 300 s ± 25 % with < 5 React renders of App and Gantt during the second.
+
+## S12 — Freeze and breakdown
+
+Backend (`crates/vienna-server/tests/midshift.rs`): freeze at 07:00 with breakdown of T1 → disabled, route = prefix, remaining stops unassigned; K1 (locked stop moved) 422; K3 (on-board delivery to another vehicle) 422; K4 (fresh delivery into an on-road vehicle's current trip) 422, accepted with `to_new_trip`; pure pickup into the current trip accepted and capacity-evaluated; freezing earlier → 422 `invalid_freeze`; undo restores the unfrozen entry — all pass.
+Frontend: `e2e/s12-freeze.spec.ts` ✓ (clock 09:15, freeze with breakdown of an on-road truck from the scrubber menu, lock icons, pool grew, out-of-service badge, K4 drop refused with the Appendix F sentence as toast, undo removes the freeze). Fix: the scrubber strip now sits above the Gantt SVG (it was not clickable). Screenshot artifacts/s12-frozen.png.
