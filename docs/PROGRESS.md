@@ -66,3 +66,7 @@ Screenshots: artifacts/s6-map.png, s7-baseline.png, s7-violation.png, s7-new-tri
 ## S10 — M1 package
 
 `scripts/run.sh` written. Single-binary proof: binary (76.2 MB) copied to an empty directory, started with only `DATABASE_URL`: ready in 0.30 s; `node scripts/smoke.mjs` OK; edit latency p50 9.7 ms / p95 10.6 ms (Postgres); Playwright s6, s7, s8 all pass (after fixing a store race on `completed` and making the test wait on a run counter). Screenshots in `artifacts/m1/`. `docs/M1-REPORT.md` written. README first version.
+
+## S11 — Playback
+
+`positionAt` unit tests (8) pass. `e2e/s11-playback.spec.ts` ✓: truck feature lies < 30 m from T1's second leg geometry at a mid-leg time; playhead x matches the scale (< 2 px); 1 s at 300× advances the clock by 300 s ± 25 % with < 5 React renders of App and Gantt during the second.

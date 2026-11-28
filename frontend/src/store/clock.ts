@@ -21,7 +21,7 @@ function frame(now: number) {
     raf = 0
     return
   }
-  const dt = last ? (now - last) / 1000 : 0
+  const dt = Math.max(0, (now - last) / 1000)
   last = now
   const next = s.clock + dt * s.speed
   if (next >= s.end) clockStore.setState({ clock: s.end, playing: false })
@@ -34,10 +34,16 @@ export const clock = {
   play: () => {
     if (clockStore.getState().playing) return
     clockStore.setState({ playing: true })
-    last = 0
+    last = performance.now()
     if (!raf) raf = requestAnimationFrame(frame)
   },
-  pause: () => clockStore.setState({ playing: false }),
+  pause: () => {
+    const s = clockStore.getState()
+    if (!s.playing) return
+    // account for the time since the last frame (frames may be sparse under load)
+    const c = Math.min(s.end, s.clock + (Math.max(0, performance.now() - last) / 1000) * s.speed)
+    clockStore.setState({ playing: false, clock: c })
+  },
   toggle: () => (clockStore.getState().playing ? clock.pause() : clock.play()),
   speed: (speed: number) => clockStore.setState({ speed }),
   setEnd: (end: number) => clockStore.setState({ end }),

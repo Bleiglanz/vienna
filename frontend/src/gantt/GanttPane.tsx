@@ -8,6 +8,7 @@ import { hhmm, hhmmss } from '../lib/time'
 import { t, useT } from '../i18n'
 import { violationText } from '../lib/model'
 import { indexAtTime, isNoop, moveOp, precheck, type Source, type Target } from '../lib/moves'
+import { countRender } from '../lib/e2e'
 import type { Activity, EvaluatedRoute, RouteItem } from '../types/generated'
 
 const LABEL_W = 64
@@ -131,6 +132,7 @@ export function GanttPane() {
   const [drag, setDrag] = useState<DragState | null>(null)
   const dragRef = useRef<DragState | null>(null)
   dragRef.current = drag
+  countRender('gantt')
   const d = displayed(s)
   const p = s.session?.problem
   const plotW = Math.max(100, size.w - LABEL_W)

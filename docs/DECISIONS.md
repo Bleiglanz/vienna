@@ -41,3 +41,5 @@
 - S9 | Thread limit: `Parallelism::new_with_cpus(SOLVER_THREADS)` | Limits vrp-core's parallel branches; rayon's global pool is process-wide and not reconfigured (verify item of §5.8).
 - S9 | Departure-time optimisation enabled (`set_start_time_latest(shift.end)`) | Our evaluator shifts departures to avoid waiting at the first stop; vrp-core otherwise charges that wait.
 - S9 | The residual mid-shift mapping (S14.3) was written with the adapter; `mid_shift` is advertised by the server only from S14 | One mapping function for scopes with and without prefixes.
+- S11 | The playback clock integrates real elapsed time and `pause()` adds the time since the last frame | Under CPU load headless Chromium delivers sparse animation frames; the clock must still advance by `dt × speed`.
+- S11 | Render counters (`__vienna.renders`) exist only with `?e2e=1` | S11 exit check: no React render per frame.
