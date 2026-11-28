@@ -75,3 +75,8 @@ Screenshots: artifacts/s6-map.png, s7-baseline.png, s7-violation.png, s7-new-tri
 
 Backend (`crates/vienna-server/tests/midshift.rs`): freeze at 07:00 with breakdown of T1 → disabled, route = prefix, remaining stops unassigned; K1 (locked stop moved) 422; K3 (on-board delivery to another vehicle) 422; K4 (fresh delivery into an on-road vehicle's current trip) 422, accepted with `to_new_trip`; pure pickup into the current trip accepted and capacity-evaluated; freezing earlier → 422 `invalid_freeze`; undo restores the unfrozen entry — all pass.
 Frontend: `e2e/s12-freeze.spec.ts` ✓ (clock 09:15, freeze with breakdown of an on-road truck from the scrubber menu, lock icons, pool grew, out-of-service badge, K4 drop refused with the Appendix F sentence as toast, undo removes the freeze). Fix: the scrubber strip now sits above the Gantt SVG (it was not clickable). Screenshot artifacts/s12-frozen.png.
+
+## S13 — Rush orders
+
+Backend: `rush_orders` API test (origin rush, delivery 0, window [at, at+3 h], district 22 from the polygons, location appended, problem_rev 1, outside bbox → 422 `not_routable`, undo → rev 0 without R01, redo, 13th order → 422 `inject_limit`) and `injected_matrix_is_square_and_finite` — pass.
+Frontend: `e2e/s13-rush.spec.ts` ✓ (toggle, map click at 16.3585/48.2033, preset Café empties → R01 with RUSH tag in Unassigned, dragged onto V1 → accepted). The new pin pulses once (feature-state transition) and keeps the rush ring.

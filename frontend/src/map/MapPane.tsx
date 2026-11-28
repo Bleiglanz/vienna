@@ -259,7 +259,17 @@ export function MapPane() {
       }
       updateTrucks()
       servedState(true)
+      // a new rush order pulses once in the rush accent colour
+      for (const j of p.jobs) {
+        if (j.kind !== 'rush' || knownRush.has(j.id)) continue
+        const first = knownRush.size === 0 && lastKey === key && !s.state?.label.key.startsWith('inject')
+        knownRush.add(j.id)
+        if (first) continue
+        map.setFeatureState({ source: 'stops', id: j.id }, { pulse: true })
+        setTimeout(() => map.setFeatureState({ source: 'stops', id: j.id }, { pulse: false }), 650)
+      }
     }
+    const knownRush = new Set<string>()
     // trucks and served stops follow the clock
     let served = new Set<string>()
     const servedState = (force = false) => {
