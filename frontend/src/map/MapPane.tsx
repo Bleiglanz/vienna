@@ -259,17 +259,16 @@ export function MapPane() {
       }
       updateTrucks()
       servedState(true)
-      // a new rush order pulses once in the rush accent colour
-      for (const j of p.jobs) {
-        if (j.kind !== 'rush' || knownRush.has(j.id)) continue
-        const first = knownRush.size === 0 && lastKey === key && !s.state?.label.key.startsWith('inject')
-        knownRush.add(j.id)
-        if (first) continue
-        map.setFeatureState({ source: 'stops', id: j.id }, { pulse: true })
-        setTimeout(() => map.setFeatureState({ source: 'stops', id: j.id }, { pulse: false }), 650)
+      // a freshly injected rush order pulses once in the rush accent colour
+      const label = s.state?.label
+      if (label?.key === 'inject' && label.args.job && pulsed !== `${s.state?.seq}:${label.args.job}`) {
+        const job = label.args.job
+        pulsed = `${s.state?.seq}:${job}`
+        map.setFeatureState({ source: 'stops', id: job }, { pulse: true })
+        setTimeout(() => map.setFeatureState({ source: 'stops', id: job }, { pulse: false }), 650)
       }
     }
-    const knownRush = new Set<string>()
+    let pulsed = ''
     // trucks and served stops follow the clock
     let served = new Set<string>()
     const servedState = (force = false) => {

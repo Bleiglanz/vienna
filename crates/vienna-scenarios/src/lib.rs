@@ -272,6 +272,47 @@ fn stops_of(r: &RoutePlan) -> Vec<String> {
 
 /// The "naive dispatcher" baseline (S4.4). Deterministic, deliberately not optimised.
 pub fn naive_baseline(p: &Problem) -> Plan {
+    naive_baseline_with(p, false)
+}
+
+/// Splits each tour (in its time order) into trips whenever the next stop would overload the
+/// vehicle: the dispatcher sends the van back to reload (scenario 2, Appendix A.2).
+fn split_overloaded(p: &Problem, plan: &mut Plan) {
+    for (r, v) in plan.routes.iter_mut().zip(&p.vehicles) {
+        let fits = |l: LoadVector| l.weight_kg <= v.capacity.weight_kg && l.crates <= v.capacity.crates && l.pallets <= v.capacity.pallets;
+        let jobs: Vec<&Job> = r.items.iter().filter_map(|i| i.job_id()).filter_map(|id| p.jobs.iter().find(|j| j.id == id)).collect();
+        let mut trips: Vec<Vec<&Job>> = vec![Vec::new()];
+        for j in jobs {
+            let mut cand = trips.last().cloned().unwrap_or_default();
+            cand.push(j);
+            let start = cand.iter().fold(LoadVector::ZERO, |a, x| a.add(x.delivery));
+            let mut load = start;
+            let mut ok = fits(start);
+            for x in &cand {
+                load = load.sub(x.delivery).add(x.pickup_empties);
+                ok &= fits(load);
+            }
+            let can_split = trips.len() < usize::from(v.max_trips) && trips.last().is_some_and(|t| !t.is_empty());
+            if ok || !can_split {
+                if let Some(t) = trips.last_mut() {
+                    t.push(j);
+                }
+            } else {
+                trips.push(vec![j]);
+            }
+        }
+        let mut items = Vec::new();
+        for (k, t) in trips.iter().enumerate() {
+            if k > 0 {
+                items.push(RouteItem::Reload);
+            }
+            items.extend(t.iter().map(|j| RouteItem::stop(&j.id)));
+        }
+        r.items = items;
+    }
+}
+
+fn naive_baseline_with(p: &Problem, reload_when_full: bool) -> Plan {
     let mut jobs: Vec<&Job> = p.jobs.iter().collect();
     jobs.sort_by(|a, b| (a.time_window.start, &a.id).cmp(&(b.time_window.start, &b.id)));
     let n = p.vehicles.len();
@@ -314,6 +355,9 @@ pub fn naive_baseline(p: &Problem) -> Plan {
             .collect(),
         unassigned,
     };
+    if reload_when_full {
+        split_overloaded(p, &mut plan);
+    }
     let ids: Vec<String> = p.vehicles.iter().map(|v| v.id.clone()).collect();
     for id in &ids {
         rebreak(p, &mut plan, id);
@@ -454,7 +498,7 @@ pub fn morning_wave(router: &dyn Router) -> Result<Scenario, ScenarioError> {
 
 pub fn innere_stadt(router: &dyn Router) -> Result<Scenario, ScenarioError> {
     let problem = innere_stadt_problem(router)?;
-    let baseline = naive_baseline(&problem);
+    let baseline = naive_baseline_with(&problem, true);
     Ok(Scenario {
         info: info(
             INNERE_STADT,

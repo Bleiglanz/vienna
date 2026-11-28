@@ -6,6 +6,8 @@ baked/*
 .cache/
 artifacts/*
 !artifacts/m1/**
+!artifacts/m2/**
+!artifacts/m3/**
 !artifacts/m1/
 !artifacts/m2/
 !artifacts/m3/

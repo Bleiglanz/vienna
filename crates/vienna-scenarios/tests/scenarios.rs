@@ -221,3 +221,52 @@ fn all_three_scenarios_build() {
         vrp_domain::check_constraints(&s.problem, &s.baseline, &s.shift).unwrap();
     }
 }
+
+fn s2() -> &'static Scenario {
+    static S: OnceLock<Scenario> = OnceLock::new();
+    S.get_or_init(|| vienna_scenarios::innere_stadt(router()).unwrap())
+}
+
+#[test]
+fn innere_stadt_baseline_target_7() {
+    let s = s2();
+    s.baseline.validate(&s.problem).unwrap();
+    let k = evaluate(&s.problem, &s.baseline, &s.shift).kpis;
+    assert_eq!(k.vehicles_used, 4);
+    assert!(k.violation_count <= 3, "violations {}", k.violation_count);
+    assert_eq!(k.unassigned_count, 0);
+}
+
+/// Target 8: a van trip that fits in one order overflows on crates when reversed (empties accumulate).
+#[test]
+fn reversed_van_trip_overflows_on_crates_target_8() {
+    let s = s2();
+    let p = &s.problem;
+    let crates_violation = |items: &[RouteItem]| {
+        let r = vrp_domain::evaluate_route(p, "V1", items, &ShiftState::default());
+        r.violations
+            .iter()
+            .chain(r.activities.iter().flat_map(|a| a.violations.iter()))
+            .any(|v| matches!(v, vrp_domain::Violation::CapacityExceeded { dimension, .. } if dimension == "crates"))
+    };
+    // ring gastro first (large deliveries, fewer empties), then inner-city stops (more empties than deliveries)
+    let ring = ["C07", "C08", "C14", "C10", "C11", "C13", "C15", "C16"];
+    let inner: Vec<String> = (1..=20).map(|i| format!("I{i:02}")).collect();
+    let mut found = false;
+    'outer: for r in 1..=ring.len() {
+        for k in 1..=inner.len() {
+            let mut fwd: Vec<RouteItem> = ring[..r].iter().map(|id| RouteItem::stop(*id)).collect();
+            fwd.extend(inner[..k].iter().map(RouteItem::stop));
+            if crates_violation(&fwd) {
+                break;
+            }
+            let rev: Vec<RouteItem> = fwd.iter().rev().cloned().collect();
+            if crates_violation(&rev) {
+                println!("forward fits, reversed overflows: {r} ring + {k} inner stops");
+                found = true;
+                break 'outer;
+            }
+        }
+    }
+    assert!(found);
+}

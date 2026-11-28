@@ -84,3 +84,9 @@ Frontend: `e2e/s13-rush.spec.ts` ✓ (toggle, map click at 16.3585/48.2033, pres
 ## S14 — Mid-shift optimisation
 
 Fixture = scenario 3 builder (scenario 1 → deterministic local search seed 7 / 6000 evaluations → finish → freeze 09:15 with the used truck with the most unlocked stops → rush orders R01–R03). `crates/vrp-engine-core/tests/midshift.rs` (ChRouter): fixture frozen with exactly one disabled vehicle and ≥ 4 unassigned, K1–K5 hold; local-search 5 × 5 s: 0 violations, unassigned 0 in 5/5 (1731.13 € each); vrp-core residual mapping (cases A/B/C, `__pin`/`__fresh` skills, start at the last locked stop with reduced capacity, fixed cost 0) 5 × 5 s: 0 violations, unassigned 0 in 5/5 (1731.13 € each; frozen plan with 11 open orders: 1092.52 €). Fresh deliveries on on-road vehicles only after a reload. Server: `mid_shift = true` for vrp-core; API test confirms a frozen session runs vrp-core without substitution.
+
+## S15 — Scenarios 2 and 3
+
+Scenario 2 baseline: 4 vehicles, 7 trips, 3 violations, 0 unassigned (target 7 ✓). `scenario-report --scenario innere-stadt-crunch --runs 5`: local-search 637.4–637.5 €, vrp-core 637.4–639.3 € (71 % of baseline), 0 breaches, 0 unassigned, 3 vehicles and a van with ≥ 2 trips in 10/10 runs (target 7 ✓). Target 8 test ✓.
+Scenario 3: frozen at 09:15, one disabled vehicle, 11 unassigned, K1–K5 hold (target 9 ✓); global 5–10 s: 0 unassigned and 0 violations in 5/5 runs for both engines (target 10 ✓).
+`e2e/m2.spec.ts` ✓: scenario 1 optimize → 09:15 freeze with breakdown → rush order by map click → optimize → Unassigned 0, Breaches 0; scenario 3 opens frozen with ≥ 4 open orders → optimize → 0 unassigned; scenario 2 optimize → a vehicle with two trips, 0 breaches. Screenshots in `artifacts/m2/`.
