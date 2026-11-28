@@ -8,3 +8,7 @@ Hosts (HTTP HEAD): crates.io 403 (HEAD rejected; cargo works) · registry.npmjs.
 
 Reference clone: .cache/ref/vrp at v1.25.0.
 Exit: scripts/check.sh PASS on skeleton.
+
+## S1 — Domain model, evaluator, constraints
+
+`cargo test -p vrp-domain`: 61 tests (eval 21, plan/edit 18, shift 13, solve 7, property 2) + 33 ts-rs export tests — all pass. `scripts/check.sh` PASS. 33 TS types generated.
