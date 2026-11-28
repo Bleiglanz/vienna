@@ -8,3 +8,12 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+fast_paths = "1"
+postcard = { version = "1", features = ["use-std"] }
+rayon = "1.12.0"
+rstar = "0.12"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2"
+vrp-domain = { version = "0.1.0", path = "../vrp-domain" }
+zstd = "0.13"

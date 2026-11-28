@@ -14,3 +14,4 @@
 - S1 | `merge_trips` appends b's items without breaks but keeps b's own reloads | Collapsing b's trips into one trip would often break capacity; superset of the spec's `b.stops`.
 - S1 | Local-search iteration = one candidate evaluation; deterministic finisher uses 3 000 evaluations, no clock | §5.4 leaves "iteration" open; finish() must stay deterministic for scenario 3.
 - S1 | `vehicles_available` = vehicles not disabled | §5.1 does not define it; a broken-down truck is not available.
+- S2 | Test 'truck ≥ van duration' compares both profiles between the truck-snapped nodes | The van snaps Stephansplatz into the pedestrian zone (6 km/h) while the truck snaps to a road outside it, so their own snaps are not comparable.

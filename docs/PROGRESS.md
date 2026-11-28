@@ -12,3 +12,10 @@ Exit: scripts/check.sh PASS on skeleton.
 ## S1 — Domain model, evaluator, constraints
 
 `cargo test -p vrp-domain`: 61 tests (eval 21, plan/edit 18, shift 13, solve 7, property 2) + 33 ts-rs export tests — all pass. `scripts/check.sh` PASS. 33 TS types generated.
+
+## S2 — Routing graph bake and router
+
+`cargo xtask bake routing` (Geofabrik Austria, Last-Modified 2026-11-28 01:51 UTC, 817 MB): parse 5.8 s, 4.30 M in-bbox nodes, 156 915 vertices, 167 322 segments. Truck 236 426 edges / SCC 142 791; van 254 132 edges / SCC 151 717. CH preparation ~1 s per profile. File 8.4 MB. Bake 13 s, peak RSS 0.8 GB. Load 0.12–0.13 s. Mean query 0.04–0.06 ms. 10×10 matrix (both profiles) 22 ms.
+Stephansplatz → Seestadt: van 14.7 km / 26 min, truck 16.0 km / 25 min.
+`cargo test -p vienna-routing`: 7 tests pass, ChRouter tests NOT skipped (districts test skipped until S3).
+Vertex count is near the low end of the expected 150–400 k: every OSM node on a kept way is a vertex, but only ~157 k nodes lie on drivable ways inside the bbox.
