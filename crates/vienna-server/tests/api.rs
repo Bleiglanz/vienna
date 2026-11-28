@@ -1,4 +1,5 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#![allow(clippy::assert_is_empty)] // plain asserts read better in tests
 #![allow(clippy::many_single_char_names)] // short request helpers keep the tests readable
 //! API integration tests through `tower::ServiceExt::oneshot` (S5.9).
 

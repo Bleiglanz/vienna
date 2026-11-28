@@ -1,4 +1,5 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#![allow(clippy::assert_is_empty)] // plain asserts read better in tests
 #![allow(clippy::print_stdout)] // prints costs of both engines (S14.4) and SKIPPED
 //! Mid-shift optimisation on the frozen fixture (S14): both engines through the full pipeline.
 

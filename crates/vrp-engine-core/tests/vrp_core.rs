@@ -1,4 +1,5 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#![allow(clippy::assert_is_empty)] // plain asserts read better in tests
 #![allow(clippy::print_stdout)] // prints costs (informational) and SKIPPED
 //! vrp-core through the full pipeline (engine + finisher + checks), S9.5.
 

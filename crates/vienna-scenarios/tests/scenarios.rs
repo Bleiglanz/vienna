@@ -1,4 +1,5 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#![allow(clippy::assert_is_empty)] // plain asserts read better in tests
 #![allow(clippy::print_stdout)] // reports "not verified" when no baked graph exists
 
 use std::sync::{Arc, OnceLock};
